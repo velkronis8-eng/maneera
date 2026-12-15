@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maneera — сайт по анкете с ИИ</title>
+<meta name="description" content="Maneera — ИИ-конструктор сайтов. Заполните анкету, нейросеть соберёт сайт, дальше правьте кликом или просите ИИ изменить дизайн.">
+<meta name="theme-color" content="#07090c">
+<link rel="stylesheet" href="css/brand.css">
+<link rel="stylesheet" href="css/brand-home.css">
+<link rel="stylesheet" href="css/brand-wizard.css">
+<link rel="stylesheet" href="css/brand-pages.css">
+<link rel="stylesheet" href="css/editor.css">
+</head>
+<body>
+<div class="aurora" aria-hidden="true">
+  <div class="aurora-blob aurora-a"></div>
+  <div class="aurora-blob aurora-b"></div>
+  <div class="aurora-blob aurora-c"></div>
+  <div class="aurora-blob aurora-d"></div>
+  <div class="aurora-grain"></div>
+  <div class="aurora-veil"></div>
+</div>
+
+<div id="app">
+  <header class="appbar" id="appbar">
+    <a class="brand" href="#/" aria-label="Maneera — на главную">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span class="brand-name">Maneera</span>
+      <span class="brand-tag">beta</span>
+    </a>
+    <nav class="appbar-nav" id="appNav">
+      <a href="#how">Как работает</a>
+      <a href="#wizard">Анкета</a>
+      <a href="#projects">Сайты</a>
+      <a href="#pricing">Тарифы</a>
+    </nav>
+    <div class="appbar-actions">
+      <span class="engine-pill" id="enginePill"><i></i>локальный движок</span>
+      <button class="btn btn-quiet btn-sm" type="button" id="btnOpenSettings">Подключить ИИ</button>
+      <a class="btn btn-primary btn-sm" href="#wizard">Создать сайт</a>
+      <button class="burger" type="button" id="burger" aria-label="Меню" aria-expanded="false" aria-controls="appNav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="screenHome" class="screen-home">
+
+    <!-- ================= HERO ================= -->
+    <section class="hero" id="top">
+      <div class="hero-ribbon" aria-hidden="true"></div>
+      <div class="wrap">
+        <div class="hero-top">
+          <div class="hero-badge" data-reveal><b>ИИ</b> конструктор сайтов — анкета, генерация, правки словами</div>
+          <h1 class="hero-title">
+            <span class="line" data-reveal>Сайт, который</span>
+            <span class="line grad" data-reveal style="--rd:80ms">делается словами</span>
+            <span class="line stroke" data-reveal style="--rd:160ms">за одну анкету</span>
+          </h1>
+          <p class="hero-lead" data-reveal style="--rd:220ms">Maneera — инструмент для создания сайтов. Заполняете анкету о бизнесе, нейросеть по вашим данным собирает первую версию: структуру, тексты, дизайн и анимации. Дальше правите кликом по элементу или пишете, что изменить.</p>
+          <div class="hero-cta" data-reveal style="--rd:280ms">
+            <a class="btn btn-primary btn-lg" href="#wizard">Заполнить анкету <span class="arr" aria-hidden="true">↗</span></a>
+            <a class="btn btn-quiet btn-lg" href="#how">Как это работает</a>
+          </div>
+          <ul class="hero-facts" data-reveal style="--rd:340ms">
+            <li>анкета — 2 минуты</li>
+            <li>правки словами</li>
+            <li>свой стиль из референса</li>
+            <li>экспорт в HTML</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ЧТО ЭТО ================= -->
+    <section class="about-section" id="about-tool">
+      <div class="wrap">
+        <div class="about-grid">
+          <div class="about-copy" data-reveal>
+            <span class="eyebrow"><i></i>что такое maneera</span>
+            <h2>Конструктор сайтов,<br>где вместо вёрстки — <em>диалог</em></h2>
+            <p><strong>Maneera</strong> — конструктор сайтов для малого бизнеса и личных проектов. Вы заполняете анкету: чем занимаетесь, для кого, что должен делать сайт, какой характер. Нейросеть по вашим данным генерирует начальный сайт — готовый к показу, а не пустой шаблон.</p>
+            <p>Дальше — по-человечески: нажали на элемент, сказали словами «сделай этот блок спокойнее» или «поменяй фон на тёмный», и сайт изменился. Загрузили свой референс — Maneera подстроит стиль под него. Нужны новые разделы, другая структура, фото, текст политики — всё это тоже словами.</p>
+            <p>Не нужно быть дизайнером, знать HTML или нанимать студию. Готовый сайт можно выгрузить одним файлом.</p>
+          </div>
+          <div class="about-side" data-reveal style="--rd:120ms">
+            <div class="about-stat"><b>2 мин</b><span>на анкету — и первая версия сайта готова</span></div>
+            <div class="about-stat"><b>0 кода</b><span>правки кликом и текстом, без HTML и CSS</span></div>
+            <div class="about-stat"><b>1 файл</b><span>экспорт в HTML — забрать сайт к себе</span></div>
+            <div class="about-stat"><b>∞ правок</b><span>переделывать можно сколько угодно, история откатывается</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ВОЗМОЖНОСТИ ================= -->
+    <section class="features-section" id="features">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="section-index" data-reveal>01 — возможности</span>
+          <h2 data-reveal>Что умеет <em>нейросеть</em> внутри Maneera</h2>
+          <p data-reveal>Не «ещё один редактор»: у Maneera есть всё, что обычно требуется, чтобы из анкеты получить живой сайт.</p>
+        </div>
+        <div class="features-grid">
+          <article class="feature" data-reveal>
+            <span class="feature-num">01 <i>✎</i></span>
+            <h3>Правка кликом</h3>
+            <p>Нажали на заголовок, кнопку, карточку или фото — справа открылись свойства. Меняйте текст, размер, цвет, отступы без кода.</p>
+            <span class="fchip">выделение + свойства</span>
+          </article>
+          <article class="feature" data-reveal style="--rd:60ms">
+            <span class="feature-num">02 <i>↔</i></span>
+            <h3>Команды голосом и текстом</h3>
+            <p>«Сделай кнопки заметнее», «больше воздуха», «другой первый экран» — нейросеть понимает и перестраивает блоки.</p>
+            <span class="fchip">интерфейс на человеческом</span>
+          </article>
+          <article class="feature" data-reveal style="--rd:120ms">
+            <span class="feature-num">03 <i>◑</i></span>
+            <h3>Стиль под ваш референс</h3>
+            <p>Загрузите сайт или опишите его: «как у швейцарского банка», «как у тёплой кофейни». Maneera подхватит палитру, шрифты и ритм.</p>
+            <span class="fchip">референс → палитра</span>
+          </article>
+          <article class="feature" data-reveal style="--rd:180ms">
+            <span class="feature-num">04 <i>◐</i></span>
+            <h3>Цвет фона и акценты</h3>
+            <p>Тёмная или светлая тема, свой акцентный цвет. Всё меняется в один клик и сразу видно результат.</p>
+            <span class="fchip">палитра в один шаг</span>
+          </article>
+          <article class="feature" data-reveal style="--rd:60ms">
+            <span class="feature-num">05 <i>✧</i></span>
+            <h3>Моушн-дизайн</h3>
+            <p>Анимации появления, ховеры кнопок и карточек, спокойный или живой режим. Кнопки не «мертвые», а реагируют.</p>
+            <span class="fchip">движение с характером</span>
+          </article>
+          <article class="feature" data-reveal style="--rd:120ms">
+            <span class="feature-num">06 <i>▤</i></span>
+            <h3>Структура и новые разделы</h3>
+            <p>Переставить, удалить, продублировать блок. Добавить отзывы, цены, команду, FAQ — нейросеть допишет и оформит.</p>
+            <span class="fchip">разделы и страницы</span>
+          </article>
+          <article class="feature" data-reveal style="--rd:180ms">
+            <span class="feature-num">07 <i>◍</i></span>
+            <h3>Генерация фото</h3>
+            <p>Загрузите своё фото или попросите нейросеть сгенерировать изображение под блок. Кадрирование и alt-тексты — автоматически.</p>
+            <span class="fchip">картинки к блокам</span>
+          </article>
+          <article class="feature" data-reveal style="--rd:240ms">
+            <span class="feature-num">08 <i>⚖</i></span>
+            <h3>Юридический помощник</h3>
+            <p>Подскажет, какие документы нужны сайту: политика конфиденциальности, куки, реквизиты, согласие на обработку — с заглушками под ваш бизнес.</p>
+            <span class="fchip">политика и законность</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= КАК ЭТО РАБОТАЕТ ================= -->
+    <section class="how-section" id="how">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="section-index" data-reveal>02 — как это работает</span>
+          <h2 data-reveal>Три шага от идеи<br>до <em>готового сайта</em></h2>
+          <p data-reveal>Без брифингов и созвонов: вы описываете бизнес, дальше работу делает нейросеть — и вы ей командуете.</p>
+        </div>
+        <div class="steps-rail">
+          <article class="step-card" data-reveal>
+            <span class="step-badge">01</span>
+            <h3>Заполняете анкету</h3>
+            <p>Название, сфера, город, клиенты и описание. Что должен делать сайт, какие разделы нужны и какой характер.</p>
+            <ul>
+              <li>пять коротких шагов — справа видно превью</li>
+              <li>можно выбрать тему или отдать на усмотрение</li>
+              <li>занимает около двух минут</li>
+            </ul>
+          </article>
+          <article class="step-card" data-reveal style="--rd:100ms">
+            <span class="step-badge">02</span>
+            <h3>Нейросеть генерирует сайт</h3>
+            <p>По вашим данным собирается начальная версия: структура, тексты под ваш бизнес, палитра, шрифты, адаптив.</p>
+            <ul>
+              <li>тексты не «Lorem ipsum», а под ваш род занятий</li>
+              <li>первый экран, услуги, цены, контакты</li>
+              <li>готово за секунды, открывается в редакторе</li>
+            </ul>
+          </article>
+          <article class="step-card" data-reveal style="--rd:200ms">
+            <span class="step-badge">03</span>
+            <h3>Изменяете словами</h3>
+            <p>Кликаете по элементу или пишете нейросети, что не так. Она меняет цвет фона, моушн, структуру, добавляет разделы.</p>
+            <ul>
+              <li>«сделай в стиле этого сайта» — загрузите референс</li>
+              <li>«добавь страницу с ценами и FAQ»</li>
+              <li>выгружайте в HTML когда угодно</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= АНКЕТА ================= -->
+    <section class="wizard-section" id="wizard">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="section-index" data-reveal>03 — анкета</span>
+          <h2 data-reveal>Расскажите о бизнесе.<br>Остальное <em>сделаем мы</em>.</h2>
+          <p data-reveal>Пять шагов: кто вы, зачем нужен сайт, какие разделы, какой характер, контакты. Всё потом меняется в редакторе.</p>
+        </div>
+
+        <form class="wizard-shell" id="briefForm" novalidate>
+          <div class="wizard-form-col">
+            <div class="form-progress">
+              <span class="fp-label">заполнено <b id="fpCount">0</b></span>
+              <div class="fp-bar"><i id="fpBar"></i></div>
+              <span class="fp-label" id="fpHint">начните с названия</span>
+            </div>
+
+            <div class="step-block" id="stepBiz">
+              <div class="step-head"><span class="step-num">01</span><h2>О бизнесе</h2><span class="step-hint">самое важное</span></div>
+              <div class="field-row">
+                <label class="field">
+                  <span>Название бизнеса <b>*</b></span>
+                  <input id="f-name" name="name" type="text" autocomplete="organization" placeholder="Например, «Тихий двор»" maxlength="80">
+                </label>
+                <label class="field">
+                  <span>Сфера</span>
+                  <select id="f-industry" name="industry"></select>
+                </label>
+              </div>
+              <div class="field-row">
+                <label class="field">
+                  <span>Город</span>
+                  <input id="f-city" name="city" type="text" placeholder="Москва" maxlength="60">
+                </label>
+                <label class="field">
+                  <span>Кто ваши клиенты</span>
+                  <input id="f-audience" name="audience" type="text" placeholder="Например, семьи с детьми" maxlength="120">
+                </label>
+              </div>
+              <label class="field">
+                <span>Чем занимаетесь <b>*</b></span>
+                <textarea id="f-desc" name="description" rows="4" maxlength="700" placeholder="Опишите в двух-трёх предложениях: что делаете, чем отличаетесь, почему к вам идут. Этот текст станет основой для сайта."></textarea>
+                <span class="field-foot"><span id="descCount">0</span> / 700</span>
+              </label>
+            </div>
+
+            <div class="step-block">
+              <div class="step-head"><span class="step-num">02</span><h2>Задача сайта</h2></div>
+              <div class="field-row">
+                <label class="field">
+                  <span>Что должен делать сайт</span>
+                  <select id="f-goal" name="goal">
+                    <option value="leads">Собирать заявки</option>
+                    <option value="present">Рассказывать о бизнесе</option>
+                    <option value="portfolio">Показывать работы</option>
+                    <option value="booking">Записывать клиентов</option>
+                    <option value="launch">Быстро продавать услугу</option>
+                    <option value="shop">Знакомить с товарами</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Движение на сайте</span>
+                  <span class="seg" id="motionSeg" role="group" aria-label="Уровень анимаций">
+                    <button type="button" data-motion="none">Нет</button>
+                    <button type="button" data-motion="soft" class="is-on">Спокойно</button>
+                    <button type="button" data-motion="lively">Живо</button>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div class="step-block">
+              <div class="step-head"><span class="step-num">03</span><h2>Разделы</h2><span class="step-hint">можно менять в редакторе</span></div>
+              <div class="chips" id="sectionChips" role="group" aria-label="Разделы сайта"></div>
+              <p class="field-foot" style="text-align:left;margin-top:10px">Первый экран, шапка и подвал собираются автоматически.</p>
+            </div>
+
+            <div class="step-block">
+              <div class="step-head"><span class="step-num">04</span><h2>Характер</h2></div>
+              <div class="theme-grid" id="themeGrid" role="radiogroup" aria-label="Визуальный стиль"></div>
+              <label class="field field-ref" style="margin-top:14px">
+                <span>Референс стиля <i>необязательно</i></span>
+                <textarea id="f-reference" rows="2" maxlength="500" placeholder="Ссылка на сайт, который нравится, или описание: «тёмный, строгий, много воздуха», «тёплый и дружелюбный, как у маленькой кофейни»"></textarea>
+                <span class="field-foot" style="text-align:left">Демо-движок подберёт ближайшую тему. С подключением API референс разбирается точнее.</span>
+              </label>
+            </div>
+
+            <div class="step-block step-contacts">
+              <div class="step-head"><span class="step-num">05</span><h2>Контакты</h2><span class="step-hint">появятся в шапке и подвале</span></div>
+              <div class="field-row three">
+                <label class="field"><span>Телефон</span><input id="f-phone" name="phone" type="tel" placeholder="+7 999 123-45-67" maxlength="40"></label>
+                <label class="field"><span>Почта</span><input id="f-email" name="email" type="email" placeholder="hello@studio.ru" maxlength="80"></label>
+                <label class="field"><span>Адрес</span><input id="f-address" name="address" type="text" placeholder="Москва, ул. Примерная, 12" maxlength="120"></label>
+              </div>
+            </div>
+
+            <div class="form-foot">
+              <div class="plaster-zone" id="plasterZone">
+                <span class="plaster-hint" id="plasterHint">зажмите и потяните, когда анкета готова</span>
+                <span class="plaster-ghost" id="plasterGhost" aria-hidden="true">отпустите, чтобы создать</span>
+                <button class="plaster is-locked" type="button" id="plasterBtn" aria-disabled="true">
+                  <span class="plaster-ico" aria-hidden="true">✚</span>
+                  <span class="pl-meta"><small>Создать проект</small><span id="plasterLabel">заполните анкету</span></span>
+                </button>
+              </div>
+              <p class="form-note">Сайт откроется в редакторе. Всё сохраняется в этом браузере, данные не уходят на сервер.</p>
+            </div>
+            <p class="form-err" id="formErr" role="alert" hidden></p>
+          </div>
+
+          <aside class="wizard-aside">
+            <div class="aside-sticky">
+              <div class="aside-head">
+                <span>предпросмотр</span>
+                <span class="aside-live"><i></i>live</span>
+              </div>
+              <div class="mini-browser" id="miniPreview">
+                <div class="mini-bar"><i></i><i></i><i></i><span id="miniDomain">vash-sait.ru</span></div>
+                <div class="mini-page">
+                  <div class="mini-nav"><span class="mini-logo" id="miniLogo">M</span><span class="mini-links"><i></i><i></i><i></i></span></div>
+                  <div class="mini-hero">
+                    <span class="mini-eyebrow" id="miniEyebrow">УСЛУГИ · МОСКВА</span>
+                    <span class="mini-title" id="miniTitle">Ваш бизнес</span>
+                    <span class="mini-text"></span>
+                    <span class="mini-text short"></span>
+                    <span class="mini-cta" id="miniCta">Оставить заявку</span>
+                  </div>
+                  <div class="mini-cards"><i></i><i></i><i></i></div>
+                </div>
+              </div>
+              <ul class="aside-list">
+                <li><span class="tick">✓</span> Адаптив под телефон</li>
+                <li><span class="tick">✓</span> Тексты под ваш бизнес</li>
+                <li><span class="tick">✓</span> Правки кликом по элементу</li>
+                <li><span class="tick">✓</span> ИИ-помощник по дизайну</li>
+              </ul>
+              <p class="aside-note">Демо-движок собирает сайт сразу. Ключ провайдера можно подготовить в настройках.</p>
+            </div>
+          </aside>
+        </form>
+      </div>
+    </section>
+
+    <!-- ================= ТАРИФЫ ================= -->
+    <section class="pricing-section" id="pricing">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="section-index" data-reveal>04 — тарифы</span>
+          <h2 data-reveal>Один сайт,<br>который <em>не зарастает</em></h2>
+          <p data-reveal>Сайт у большинства один, но живёт он годами: меняются цены, акции, тексты, блоки. Поэтому тариф — это подписка на обновления, а не покупка «ещё одного сайта». Оплата российской картой. Модель выбирается в карточке.</p>
+        </div>
+        <div class="pricing-toggle-row">
+          <div class="pricing-toggle" id="pricingToggle" role="group" aria-label="Срок тарифа">
+            <button type="button" class="is-on" data-period="month">На месяц</button>
+            <button type="button" data-period="year">На год <span style="opacity:.6">−20%</span></button>
+          </div>
+        </div>
+        <div class="plans-grid" id="plansGrid"></div>
+        <p class="pricing-note">За правки кликом по блокам токены не тратятся: вы платите за подписку, а токены нужны только на полную пересборку сайта нейросетью. «40 правок в месяц» — ориентир нагрузки, а не жёсткий счётчик. Сайт остаётся вашим и после отмены подписки: он уже экспортирован в HTML. Токены не сгорают, пока тариф активен.</p>
+      </div>
+    </section>
+
+    <!-- ================= ПРОЕКТЫ ================= -->
+    <section class="projects-section" id="projects">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="section-index">05 — проекты</span>
+          <h2>Ваши сайты</h2>
+          <p>Всё хранится в этом браузере. Открывайте, правьте и экспортируйте в HTML когда угодно.</p>
+        </div>
+        <div class="sec-top">
+          <h3 class="sec-title">Сохранено <span class="sec-count" id="projectsCount">0</span></h3>
+          <button class="btn btn-quiet btn-sm" type="button" id="btnDemoProjects">Демо-проект</button>
+        </div>
+        <div class="projects-grid" id="projectsList"></div>
+        <div class="empty-projects" id="emptyProjects">
+          <div class="empty-art" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div>
+            <h3>Пока ни одного сайта</h3>
+            <p>Заполните анкету выше — первый сайт соберётся за пару минут.</p>
+            <a class="btn btn-quiet btn-sm" href="#wizard">К анкете</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="home-footer">
+      <div class="wrap">
+        <div class="foot-cols">
+          <div class="foot-brand">
+            <a class="brand" href="#/" aria-label="Maneera — на главную"><span class="brand-mark" aria-hidden="true">M</span><span class="brand-name" style="font-size:21px">Maneera</span></a>
+            <p>ИИ-конструктор сайтов. Заполните анкету, нейросеть соберёт сайт, дальше правите словами. Сделано для малого бизнеса и личных проектов.</p>
+          </div>
+          <div class="foot-links">
+            <div class="foot-col">
+              <b>продукт</b>
+              <a href="#how">Как работает</a>
+              <a href="#features">Возможности</a>
+              <a href="#projects">Сайты</a>
+              <a href="#pricing">Тарифы</a>
+            </div>
+            <div class="foot-col">
+              <b>аккаунт</b>
+              <a href="#projects">Мои проекты</a>
+              <button type="button" data-open-settings>Подключить ИИ</button>
+              <button type="button" id="btnCheckoutLast">Пополнить токены</button>
+            </div>
+          </div>
+        </div>
+        <div class="foot-bottom">
+          <span>© 2026 Maneera</span>
+          <span>демо-версия интерфейса</span>
+          <span>san stei</span>
+        </div>
+      </div>
+      <div class="foot-word" aria-hidden="true">MANEERA</div>
+    </footer>
+  </main>
+
+  <!-- ================= ОПЛАТА ================= -->
+  <main id="screenCheckout" class="checkout-screen" hidden>
+    <div class="wrap">
+      <div class="checkout-grid">
+        <section class="checkout-card">
+          <button class="checkout-back" type="button" id="checkoutBack">← назад к тарифам</button>
+          <h2>Оплата тарифа</h2>
+          <p class="checkout-sub">После оплаты токены зачислятся в этом браузере. Оплата — картой, демо-режим.</p>
+
+          <div class="pay-summary">
+            <div class="pay-row"><span>Тариф</span><b id="payPlan">Про</b></div>
+            <div class="pay-row"><span>Нейросеть</span><b id="payModel">—</b></div>
+            <div class="pay-row"><span>Токены</span><b id="payTokens">+25 000</b></div>
+            <div class="pay-row"><span>Срок</span><b id="payPeriod">месяц</b></div>
+            <div class="pay-row"><span>Обслуживание платформы</span><b id="payFee">—</b></div>
+            <div class="pay-row total"><span>К оплате</span><b id="payTotal">0 ₽</b></div>
+            <div class="pay-row"><span class="split-note">из них платформе 20%, остальное — в ваши токены</span></div>
+          </div>
+
+          <div class="card-preview" id="cardPreview">
+            <div class="cp-top"><span class="cp-brand">Maneera</span><span class="cp-chip" aria-hidden="true"></span></div>
+            <div class="cp-num" id="cpNum">•••• •••• •••• ••••</div>
+            <div class="cp-bottom"><span>ДЕРЖАТЕЛЬ<b id="cpHolder">ИМЯ ФАМИЛИЯ</b></span><span>СРОК<b id="cpExp">••/••</b></span></div>
+          </div>
+
+          <form class="pay-form" id="payForm" novalidate autocomplete="off">
+            <label class="field"><span>Номер карты</span><input id="payCardNum" inputmode="numeric" placeholder="4242 4242 4242 4242" maxlength="19"><span class="field-foot" id="payCardErr" hidden></span></label>
+            <label class="field half"><span>Срок</span><input id="payExp" inputmode="numeric" placeholder="ММ/ГГ" maxlength="5"></label>
+            <label class="field half"><span>CVC</span><input id="payCvc" inputmode="numeric" placeholder="123" maxlength="4" type="password"></label>
+            <label class="field"><span>Имя на карте</span><input id="payHolder" placeholder="IVAN PETROV" maxlength="40"></label>
+            <div class="pay-actions">
+              <button class="btn btn-primary btn-lg btn-block" type="submit" id="paySubmit">Оплатить <span id="paySubmitSum">0 ₽</span></button>
+              <p class="pay-secure"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Демо-оплата: карта не списывается, данные никуда не отправляются. Для реальных платежей нужен платёжный провайдер — список того, что для этого нужно, ниже.</p>
+            </div>
+          </form>
+        </section>
+
+        <aside class="pay-side">
+          <div class="pay-side-card">
+            <h4><i></i>выбранная нейросеть</h4>
+            <div class="pay-model"><b id="sideModel">—</b><span id="sideModelNote">—</span></div>
+            <div class="token-meter">
+              <div class="token-meter-bar"><i id="sideMeter" style="width:8%"></i></div>
+              <div class="token-meter-labels"><span id="sideTokens">0 токенов</span><span id="sideGuessed">≈ генераций</span></div>
+            </div>
+          </div>
+          <div class="pay-side-card">
+            <h4><i></i>как устроены токены</h4>
+            <ul class="plan-abilities" style="border:0;padding:0;margin:0">
+              <li>Генерация сайта тратит токены — их считает модель.</li>
+              <li>Правки кликом бесплатны, правки словами — тратят.</li>
+              <li>Чем мощнее модель, тем больше токенов на запрос.</li>
+            </ul>
+          </div>
+          <div class="pay-side-card">
+            <h4><i></i>что подключить в продакшене</h4>
+            <p style="font-size:12.5px;color:var(--muted);line-height:1.6;margin:0">Для настоящей оплаты нужны: аккаунт платёжного провайдера (ЮKassa, Тинькофф, Stripe), серверное подтверждение вебхуков и API-ключи нейросетей. Ниже — полный список в конце страницы.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <div class="overlay" id="payOverlay" hidden>
+      <div class="gen-card" role="dialog" aria-modal="true" aria-label="Обработка платежа">
+        <div class="gen-top"><span class="gen-badge">платёж</span><span class="gen-engine">демо-режим</span></div>
+        <h3 id="payOverlayTitle">Оплата проходит</h3>
+        <p class="gen-sub" id="payOverlaySub">Проверяем карту…</p>
+        <div class="gen-progress"><i id="payBar"></i></div>
+        <div class="gen-pct"><span id="payPct">0%</span><span>используйте демо-режим безопасно</span></div>
+        <ul class="gen-steps" id="paySteps">
+          <li>Проверка карты</li>
+          <li>Расчёт токенов</li>
+          <li>Списание платформе</li>
+          <li>Зачисление токенов</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="overlay" id="paySuccess" hidden>
+      <div class="gen-card" role="dialog" aria-modal="true" aria-label="Оплата прошла">
+        <div class="pay-success">
+          <div class="success-ring"><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path d="M4.5 12.2l5 5 10-10.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <h3>Оплачено</h3>
+          <span class="badge-tokens"><span id="okTokens">+25 000</span> токенов начислено</span>
+          <p>Демо-режим: реального списания не было. Когда подключим платёжного провайдера, токены будут начисляться после подтверждения оплаты сервером.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px">
+            <button class="btn btn-primary" type="button" id="okToWizard">Перейти к анкете</button>
+            <a class="btn btn-quiet" href="#pricing">К тарифам</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= РЕДАКТОР ================= -->
+  <section id="screenEditor" class="editor" hidden>
+    <header class="ed-top">
+      <div class="ed-top-left">
+        <button class="icon-btn" id="backBtn" type="button" aria-label="К проектам" title="К проектам">←</button>
+        <div class="ed-title-wrap">
+          <input class="ed-title" id="projectTitle" type="text" maxlength="80" aria-label="Название проекта">
+          <span class="ed-sub" id="projectSub">демо-сайт</span>
+        </div>
+      </div>
+      <div class="ed-top-center">
+        <div class="devices" role="group" aria-label="Размер экрана">
+          <button type="button" class="is-on" data-device="desktop" title="Десктоп">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9 20h6M12 16v4" stroke="currentColor" stroke-width="1.7" fill="none"/></svg>
+          </button>
+          <button type="button" data-device="tablet" title="Планшет">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 18h.01" stroke="currentColor" stroke-width="2"/></svg>
+          </button>
+          <button type="button" data-device="mobile" title="Телефон">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M11 18.5h2" stroke="currentColor" stroke-width="1.8"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="ed-top-right">
+        <span class="engine-pill" id="aiStatus"><i></i>демо-ИИ</span>
+        <button class="icon-btn" id="undoBtn" type="button" title="Отменить (Ctrl+Z)" aria-label="Отменить">
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M9 7 4 12l5 5M4 12h9a6 6 0 1 1 0 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="icon-btn" id="redoBtn" type="button" title="Повторить (Ctrl+Shift+Z)" aria-label="Повторить">
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="m15 7 5 5-5 5M20 12H11a6 6 0 1 0 0 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="icon-btn" id="edSettingsBtn" type="button" title="Настройки ИИ" aria-label="Настройки ИИ">
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.3 1a7 7 0 0 0-1.7-1L14.5 3h-5l-.4 2.6a7 7 0 0 0-1.7 1l-2.3-1-2 3.4L5.1 11a7 7 0 0 0 0 2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 1.7 1l.4 2.6h5l.4-2.6a7 7 0 0 0 1.7-1l2.3 1 2-3.4-2-1.5c.06-.33.1-.66.1-1Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="btn btn-primary btn-sm" id="exportBtn" type="button">Экспорт HTML</button>
+      </div>
+    </header>
+
+    <div class="ed-body">
+      <aside class="ed-left">
+        <div class="panel-head"><span>Структура</span><span class="panel-mini">1 стр.</span></div>
+        <div class="section-list" id="sectionList"></div>
+        <div class="add-section-wrap">
+          <button class="btn btn-quiet btn-sm btn-block" id="addSectionBtn" type="button">+ Добавить раздел</button>
+          <div class="add-menu" id="addSectionMenu" hidden></div>
+        </div>
+        <div class="left-tip">
+          <span class="tip-dot"></span>
+          <p>Кликните по любому блоку на сайте — справа откроются его свойства.</p>
+        </div>
+        <div class="left-checklist">
+          <div class="panel-head small"><span>Перед публикацией</span></div>
+          <label><input type="checkbox"> Заменить демо-тексты</label>
+          <label><input type="checkbox"> Проверить контакты</label>
+          <label><input type="checkbox"> Добавить политику</label>
+        </div>
+      </aside>
+
+      <main class="ed-canvas" id="canvasArea">
+        <div class="canvas-top">
+          <span class="canvas-hint" id="canvasHint">Клик по элементу — правка. Двойной клик — текст на месте.</span>
+          <span class="canvas-size" id="canvasSize">1280</span>
+        </div>
+        <div class="device-wrap" id="deviceWrap" data-device="desktop">
+          <iframe id="preview" title="Предпросмотр сайта"></iframe>
+        </div>
+      </main>
+
+      <aside class="ed-right">
+        <div class="ed-tabs" role="tablist">
+          <button type="button" class="is-on" data-tab="element" role="tab" aria-selected="true">Элемент</button>
+          <button type="button" data-tab="ai" role="tab" aria-selected="false">ИИ</button>
+          <button type="button" data-tab="style" role="tab" aria-selected="false">Стиль</button>
+        </div>
+
+        <div class="tab-panel is-on" id="tab-element">
+          <div class="sel-empty" id="selEmpty">
+            <div class="sel-empty-art" aria-hidden="true"><span></span></div>
+            <h3>Выберите элемент</h3>
+            <p>Кликните по заголовку, кнопке, карточке или фото в превью. Здесь появятся настройки — без кода.</p>
+          </div>
+          <div class="sel-panel" id="selPanel" hidden>
+            <div class="crumb" id="crumb"></div>
+            <div class="sel-head">
+              <span class="tag-badge" id="selBadge">H1</span>
+              <div class="sel-name-wrap"><span class="sel-name" id="selName">Заголовок</span><span class="sel-path" id="selPath"></span></div>
+            </div>
+
+            <label class="pfield" id="textField">
+              <span>Текст</span>
+              <textarea id="propText" rows="3"></textarea>
+            </label>
+
+            <div class="pblock" id="imgBlock" hidden>
+              <span class="pblock-title">Изображение</span>
+              <div class="img-preview"><img id="propImgPrev" alt=""></div>
+              <div class="btn-row">
+                <button class="btn btn-quiet btn-sm" type="button" id="btnUploadImg">Загрузить фото</button>
+                <button class="btn btn-quiet btn-sm" type="button" id="btnRemoveImg">Убрать</button>
+              </div>
+              <input type="file" id="imgInput" accept="image/*" hidden>
+              <label class="pfield"><span>Alt-текст</span><input id="propAlt" type="text" maxlength="160"></label>
+            </div>
+
+            <div class="pblock" id="linkBlock" hidden>
+              <label class="pfield"><span>Ссылка</span><input id="propHref" type="text" maxlength="300"></label>
+            </div>
+
+            <div class="pblock" id="textBlock">
+              <span class="pblock-title">Текст и цвет</span>
+              <div class="pgrid">
+                <label class="pfield"><span>Размер, px</span><input id="propFontSize" type="number" min="8" max="160" step="1"></label>
+                <label class="pfield"><span>Насыщенность</span><select id="propWeight"><option value="">—</option><option value="300">300</option><option value="400">400</option><option value="500">500</option><option value="600">600</option><option value="700">700</option><option value="800">800</option></select></label>
+              </div>
+              <div class="pgrid">
+                <label class="pfield"><span>Цвет текста</span><span class="color-field"><input id="propColor" type="color"><input id="propColorHex" type="text" maxlength="9" placeholder="#111111"></span></label>
+                <label class="pfield"><span>Выравнивание</span><select id="propAlign"><option value="">—</option><option value="left">По левому</option><option value="center">По центру</option><option value="right">По правому</option></select></label>
+              </div>
+            </div>
+
+            <div class="pblock">
+              <span class="pblock-title">Блок</span>
+              <div class="pgrid">
+                <label class="pfield"><span>Фон</span><span class="color-field"><input id="propBg" type="color"><input id="propBgHex" type="text" maxlength="9" placeholder="прозрачный"></span></label>
+                <label class="pfield"><span>Скругление, px</span><input id="propRadius" type="number" min="0" max="80" step="1"></label>
+              </div>
+              <label class="pfield"><span>Отступы, px</span><input id="propPad" type="text" placeholder="например, 24 или 24 32"></label>
+            </div>
+
+            <div class="pblock">
+              <span class="pblock-title">Действия</span>
+              <div class="act-grid">
+                <button class="act-btn" type="button" id="actDup">Дублировать</button>
+                <button class="act-btn" type="button" id="actUp">Выше</button>
+                <button class="act-btn" type="button" id="actDown">Ниже</button>
+                <button class="act-btn danger" type="button" id="actDelete">Удалить</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="tab-ai">
+          <div class="chat" id="chat"></div>
+          <div class="ai-chips" id="aiChips">
+            <button type="button" data-prompt="Сделай заголовок крупнее">Крупнее заголовок</button>
+            <button type="button" data-prompt="Добавь раздел с отзывами">Добавь отзывы</button>
+            <button type="button" data-prompt="Сделай тёмную тему">Тёмная тема</button>
+            <button type="button" data-prompt="Попробуй другой UX первого экрана">Другой UX</button>
+            <button type="button" data-prompt="Сделай стиль премиальным">Премиальнее</button>
+            <button type="button" data-prompt="Добавь больше воздуха и увеличь отступы">Больше воздуха</button>
+          </div>
+          <form class="ai-form" id="aiForm">
+            <textarea id="aiInput" rows="2" placeholder="Напишите правку: «сделай кнопки заметнее», «поменяй акцент на зелёный», «добавь блок с ценами»…"></textarea>
+            <button type="submit" class="ai-send" aria-label="Отправить">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </form>
+          <p class="ai-hint">Демо-режим понимает ключевые команды и честно скажет, если запрос сложнее. Настоящий провайдер подключается в настройках.</p>
+        </div>
+
+        <div class="tab-panel" id="tab-style">
+          <div class="panel-head small"><span>Тема сайта</span></div>
+          <div class="style-presets" id="stylePresets"></div>
+
+          <div class="panel-head small"><span>Акцент</span></div>
+          <div class="accent-row">
+            <input type="color" id="accentPicker" aria-label="Акцентный цвет">
+            <div class="accent-dots" id="accentDots"></div>
+          </div>
+
+          <div class="panel-head small"><span>Референс</span></div>
+          <div class="ref-box">
+            <textarea id="refInput" rows="2" placeholder="Ссылка на сайт, который нравится, или описание стиля"></textarea>
+            <button class="btn btn-quiet btn-sm btn-block" type="button" id="applyRefBtn">Применить референс</button>
+          </div>
+
+          <div class="panel-head small"><span>Форма</span></div>
+          <label class="pfield">
+            <span>Скругление углов · <b id="radiusValue">16</b> px</span>
+            <input type="range" id="radiusRange" min="0" max="36" step="1" value="16">
+          </label>
+
+          <div class="panel-head small"><span>Первый экран</span></div>
+          <div class="seg seg-wide" id="heroSeg" role="group" aria-label="Вариант первого экрана">
+            <button type="button" data-hero="a" class="is-on">Сплит</button>
+            <button type="button" data-hero="b">Центр</button>
+            <button type="button" data-hero="c">Редакция</button>
+          </div>
+
+          <div class="panel-head small"><span>Движение</span></div>
+          <div class="seg seg-wide" id="styleMotionSeg" role="group" aria-label="Анимации">
+            <button type="button" data-motion="none">Нет</button>
+            <button type="button" data-motion="soft" class="is-on">Спокойно</button>
+            <button type="button" data-motion="lively">Живо</button>
+          </div>
+
+          <div class="style-note">
+            <strong>Как это устроено</strong>
+            <p>Тема меняет CSS-переменные на всём сайте. UX — вариант первого экрана, движение — анимации появления. Всё обратимо через Ctrl+Z.</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <div class="overlay" id="genOverlay" hidden>
+    <div class="gen-card" role="dialog" aria-modal="true" aria-labelledby="genTitle">
+      <div class="gen-top">
+        <span class="gen-badge">генерация</span>
+        <span class="gen-engine">демо-движок</span>
+      </div>
+      <h3 id="genTitle">Собираем сайт</h3>
+      <p class="gen-sub" id="genSub">Читаю бриф и подбираю структуру</p>
+      <div class="gen-progress"><i id="genBar"></i></div>
+      <div class="gen-pct"><span id="genPct">0%</span><span>сборка в браузере</span></div>
+      <ul class="gen-steps" id="genSteps">
+        <li data-step="0">Анализ брифа</li>
+        <li data-step="1">Структура и тексты</li>
+        <li data-step="2">Визуальный стиль</li>
+        <li data-step="3">Анимации и адаптив</li>
+      </ul>
+      <p class="gen-note">Без запросов наружу: сборка идёт в вашем браузере.</p>
+    </div>
+  </div>
+
+  <div class="modal" id="settingsModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+      <div class="modal-head">
+        <div><span class="modal-kicker">Интеграция</span><h3 id="setTitle">Настоящий ИИ</h3></div>
+        <button class="icon-btn" type="button" id="closeSettings" aria-label="Закрыть">×</button>
+      </div>
+      <p class="modal-lead">Подключите реальную нейросеть. В списке — провайдеры с оплатой российской картой и бесплатные тарифы. Ключ хранится только в этом браузере и никуда не отправляется, кроме выбранного API.</p>
+      <label class="field"><span>Провайдер</span>
+        <select id="set-provider"></select>
+      </label>
+      <p class="provider-hint" id="setProviderHint" hidden></p>
+      <div class="modal-grid">
+        <label class="field"><span>Модель</span><input id="set-model" type="text" list="setModelList" placeholder="gpt-4o-mini"><datalist id="setModelList"></datalist></label>
+        <label class="field"><span>Base URL</span><input id="set-baseurl" type="text" placeholder="https://api.example.com/v1"></label>
+      </div>
+      <label class="field"><span>API-ключ</span><input id="set-key" type="password" placeholder="sk-…" autocomplete="off"></label>
+      <div class="modal-grid" id="setGigaChatFields" hidden>
+        <label class="field"><span>GigaChat client_id</span><input id="set-clientid" type="text" placeholder="из личного кабинета" autocomplete="off"></label>
+        <label class="field"><span>GigaChat client_secret</span><input id="set-clientsecret" type="password" placeholder="секрет" autocomplete="off"></label>
+      </div>
+      <label class="switch-row">
+        <input type="checkbox" id="set-enable">
+        <span>Использовать API вместо демо-ИИ</span>
+      </label>
+      <p class="modal-note" id="setNote">Провайдер ещё не подключён: адаптер готов, но требует ключ и CORS-доступ к API.</p>
+      <div class="modal-actions">
+        <button class="btn btn-quiet" type="button" id="testSettings">Проверить подключение</button>
+      </div>
+      <p class="modal-note" id="setTestResult" hidden></p>
+      <div class="modal-actions">
+        <button class="btn btn-primary" type="button" id="saveSettings">Сохранить</button>
+        <button class="btn btn-quiet" type="button" id="cancelSettings">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script src="js/themes.js"></script>
+<script src="js/content.js"></script>
+<script src="js/demo-briefs.js"></script>
+<script src="js/site-styles.js"></script>
+<script src="js/site-script.js"></script>
+<script src="js/generator.js"></script>
+<script src="js/doc-ops.js"></script>
+<script src="js/store.js"></script>
+<script src="js/providers.js"></script>
+<script src="js/mock-ai.js"></script>
+<script src="js/api-provider.js"></script>
+<script src="js/pricing.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/editor-inspector.js"></script>
+<script src="js/editor-style.js"></script>
+<script src="js/editor-ai.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

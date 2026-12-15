@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Подключение Maneera — нейросети, оплата, юридическое</title>
+<link rel="stylesheet" href="css/brand.css">
+<link rel="stylesheet" href="css/brand-home.css">
+<link rel="stylesheet" href="css/brand-wizard.css">
+<link rel="stylesheet" href="css/brand-pages.css">
+<style>
+  .doc-hero { padding: 140px 0 20px; }
+  .doc-hero h1 { font-size: clamp(40px, 6.4vw, 96px); line-height: .92; letter-spacing: -.05em; font-weight: 800; margin: 20px 0 20px; }
+  .doc-hero h1 em { font-style: normal; background: var(--grad-text); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: textDrift 11s ease infinite; }
+  .doc-hero p { max-width: 68ch; color: var(--ink-2); font-size: 16.5px; line-height: 1.65; }
+
+  .doc-nav { position: sticky; top: 72px; z-index: 30; display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 0; margin: 30px 0 10px; border-top: 1px solid rgba(255,255,255,.08); border-bottom: 1px solid rgba(255,255,255,.08); background: rgba(7,9,12,.72); backdrop-filter: blur(16px); }
+  .doc-nav a { font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; padding: 8px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,.1); color: var(--ink-2); }
+  .doc-nav a:hover { color: #fff; border-color: var(--mint); background: rgba(61,220,151,.1); }
+
+  .doc-section { padding: 54px 0 10px; scroll-margin-top: 130px; }
+  .doc-section > .wrap > h2 { font-size: clamp(28px, 4vw, 52px); line-height: 1; letter-spacing: -.04em; margin: 10px 0 16px; }
+  .doc-section > .wrap > p.lead-doc { max-width: 70ch; color: var(--ink-2); font-size: 15px; line-height: 1.65; margin-bottom: 26px; }
+
+  .doc-card { border-radius: 22px; padding: 24px; border: 1px solid rgba(255,255,255,.1); background: linear-gradient(165deg, rgba(255,255,255,.055), rgba(255,255,255,.012)); }
+  .doc-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+  .doc-grid.two { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .doc-card h3 { font-size: 17px; letter-spacing: -.02em; margin-bottom: 8px; display: flex; align-items: center; gap: 9px; }
+  .doc-card h3 span { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: rgba(61,220,151,.16); color: var(--mint); font-family: var(--mono); font-size: 10px; flex-shrink: 0; }
+  .doc-card p, .doc-card li { font-size: 12.8px; line-height: 1.6; color: var(--muted); }
+  .doc-card ul { margin: 10px 0 0; padding-left: 16px; }
+  .doc-card li + li { margin-top: 6px; }
+  .doc-card a { color: var(--mint); border-bottom: 1px solid rgba(61,220,151,.3); }
+  .doc-card a:hover { border-color: var(--mint); }
+
+  .doc-table { width: 100%; border-collapse: collapse; font-size: 12.8px; }
+  .doc-table th { text-align: left; font-family: var(--mono); font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,.12); white-space: nowrap; }
+  .doc-table td { padding: 12px; border-bottom: 1px solid rgba(255,255,255,.07); color: var(--ink-2); vertical-align: top; }
+  .doc-table tr:hover td { background: rgba(255,255,255,.02); }
+  .doc-table b { color: #fff; font-weight: 600; }
+  .doc-table .tag-mini { display: inline-block; padding: 2px 7px; border-radius: 5px; font-family: var(--mono); font-size: 9px; letter-spacing: .05em; background: rgba(139,92,246,.18); color: #cbb8ff; }
+  .table-wrap { overflow-x: auto; border-radius: 18px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.02); }
+  .table-wrap .doc-table td:first-child, .table-wrap .doc-table th:first-child { padding-left: 18px; }
+
+  .money-flow { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; counter-reset: flow; }
+  .flow-step { position: relative; padding: 20px 18px; border-radius: 18px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.03); }
+  .flow-step::before { counter-increment: flow; content: "0" counter(flow); display: block; font-family: var(--mono); font-size: 10px; color: var(--mint); letter-spacing: .12em; margin-bottom: 10px; }
+  .flow-step b { display: block; font-size: 14px; margin-bottom: 6px; }
+  .flow-step p { font-size: 12.2px; color: var(--muted); line-height: 1.55; }
+  .flow-step .pct { position: absolute; top: 16px; right: 16px; font-family: var(--mono); font-size: 11px; color: var(--violet-2); }
+
+  .check { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+  .check li { display: flex; gap: 11px; align-items: flex-start; font-size: 13.4px; color: var(--ink-2); line-height: 1.55; }
+  .check li::before { content: "✓"; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; background: rgba(61,220,151,.16); color: var(--mint); font-size: 10px; margin-top: 1px; }
+  .check li b { color: #fff; font-weight: 600; }
+
+  .warn-note { display: flex; gap: 13px; padding: 16px 18px; border-radius: 16px; border: 1px solid rgba(255,180,90,.32); background: rgba(255,180,90,.08); font-size: 13px; line-height: 1.6; color: #ffd9a8; }
+  .warn-note b { color: #fff; }
+
+  .status-ready { color: var(--mint); font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+  .status-demo { color: var(--violet-2); font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+  .status-todo { color: #ffb46b; font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+
+  .doc-foot { margin-top: 70px; padding: 30px 0 60px; border-top: 1px solid rgba(255,255,255,.08); display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+
+  @media (max-width: 900px) {
+    .doc-grid, .doc-grid.two { grid-template-columns: 1fr; }
+    .money-flow { grid-template-columns: 1fr 1fr; }
+    .doc-nav { display: none; }
+  }
+  @media (max-width: 560px) { .money-flow { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="aurora" aria-hidden="true">
+  <div class="aurora-blob aurora-a"></div>
+  <div class="aurora-blob aurora-b"></div>
+  <div class="aurora-blob aurora-c"></div>
+  <div class="aurora-blob aurora-d"></div>
+  <div class="aurora-grain"></div>
+  <div class="aurora-veil"></div>
+</div>
+
+<div id="app">
+<header class="appbar">
+  <a class="brand" href="index.html">
+    <span class="brand-mark" aria-hidden="true">M</span>
+    <span class="brand-name">Maneera</span>
+    <span class="brand-tag">setup</span>
+  </a>
+  <nav class="appbar-nav">
+    <a href="#llm">Нейросети</a>
+    <a href="#money">Оплата</a>
+    <a href="#legal">Юридическое</a>
+    <a href="#ready">Что готово</a>
+  </nav>
+  <div class="appbar-actions">
+    <span class="engine-pill"><i></i>документ подключения</span>
+    <a class="btn btn-quiet btn-sm" href="index.html">← На сайт</a>
+  </div>
+</header>
+
+<main class="screen-home">
+
+  <section class="doc-hero">
+    <div class="wrap">
+      <span class="eyebrow"><i></i>что подключить, чтобы maneera заработала по-настоящему</span>
+      <h1>Дорогая демка —<br><em>дешёвый продакшен</em>.</h1>
+      <p class="lead-doc">Сайт собран и работает: анкета, генерация, редактор, тарифы, оплата. Всё, что ниже, — реальные провайдеры, цены и схема денег: что уже готово, что нужно от вас и сколько это стоит в месяц.</p>
+
+      <nav class="doc-nav">
+        <a href="#llm">01 — нейросети и цены</a>
+        <a href="#money">02 — схема денег</a>
+        <a href="#legal">03 — юридическое</a>
+        <a href="#ready">04 — статус функций</a>
+        <a href="#steps">05 — что делать дальше</a>
+      </nav>
+    </div>
+  </section>
+
+  <!-- ================= 01 НЕЙРОСЕТИ ================= -->
+  <section class="doc-section" id="llm">
+    <div class="wrap">
+      <span class="section-index">01 — нейросети</span>
+      <h2>Пять моделей,<br>три уровня цены.</h2>
+      <p class="lead-doc">Пользователь выбирает модель прямо в карточке тарифа, поэтому моделей в витрине пять: три зарубежные через роутер и две российские с оплатой в рублях. Все OpenAI-совместимы (кроме GigaChat — у него своя авторизация), поэтому код адаптера один: <b>js/api-provider.js</b> + поля Base URL / модель / ключ в настройках.</p>
+
+      <div class="table-wrap" style="margin-bottom:22px">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Модель в интерфейсе</th><th>Зачем в продукте</th><th>Порядок цены (за 1 млн токенов)</th><th>Где брать в РФ</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>GPT-4o mini</b><br><span class="tag-mini">×1 токен</span></td>
+              <td>Дешёвая массовая генерация и мелкие правки. Основной объём.</td>
+              <td>≈ $0,15 вход / $0,60 выход<br><span style="color:var(--muted)">ориентир для mini-класса</span></td>
+              <td>OpenAI напрямую (нужна зарубежная карта) или роутер: ProxyAPI, VseGPT, Polza.ai</td>
+            </tr>
+            <tr>
+              <td><b>Gemini Flash</b><br><span class="tag-mini">×2 токена</span></td>
+              <td>Быстрая генерация + картинки: рисует фото под блоки.</td>
+              <td>≈ $0,30 вход / $2,50 выход<br><span style="color:var(--muted)">Flash-класс</span></td>
+              <td>Google AI Studio (ключ бесплатно на старте), либо те же роутеры</td>
+            </tr>
+            <tr>
+              <td><b>Claude Sonnet</b><br><span class="tag-mini">×3 токена</span></td>
+              <td>Лучшие тексты и структура. Ведёт «дорогие» тарифы.</td>
+              <td>от <b>216 ₽</b> за 1 млн токенов у российского реселлера (kosareva.cloud), у Anthropic — $3 / $15<br><span style="color:var(--muted)">Sonnet-класс, инпут $0,62–3</span></td>
+              <td>Anthropic (зарубежная карта), altrouter.ai, kosareva.cloud — оплата в рублях по договору</td>
+            </tr>
+            <tr>
+              <td><b>GigaChat Pro</b><br><span class="tag-mini">×1 токен</span></td>
+              <td>Российская модель для тарифа «Старт»: русский язык, деловой тон, дешёвые токены.</td>
+              <td>рублёвый тариф Сбера<br><span style="color:var(--muted)">смотреть в личном кабинете</span></td>
+              <td>GigaChat API напрямую, карта РФ; стартовый пакет токенов бесплатно</td>
+            </tr>
+            <tr>
+              <td><b>YandexGPT</b><br><span class="tag-mini">×1 токен</span></td>
+              <td>Российская модель для услуг и B2B: аккуратные тексты, оплата в рублях.</td>
+              <td>рублёвый тариф Yandex Cloud<br><span style="color:var(--muted)">грант новым аккаунтам</span></td>
+              <td>Yandex Cloud, карта РФ; OpenAI-совместимый эндпоинт</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="warn-note" style="margin-bottom:22px">
+        <b>Цифры — ориентир, а не прайс.</b> Линейки моделей меняются каждые несколько месяцев (в 2026-м это GPT-5.6, Claude Sonnet 5.5, Gemini 2.5), поэтому перед запуском цены надо сверить в личном кабинете провайдера. Для калькулятора токенов берите цену <b>выходных</b> токенов: генерация сайта — это почти целиком выход.
+      </div>
+
+      <div class="doc-grid">
+        <article class="doc-card">
+          <h3><span>1</span>Роутер вместо девяти ключей</h3>
+          <p>Один ключ и один Base URL на все модели: OpenRouter, ProxyAPI, VseGPT, Polza.ai. Удобно тем, что переключение модели в тарифе — это просто id строкой, без новых интеграций.</p>
+          <ul>
+            <li>OpenRouter — самый широкий каталог, оплата картой за рубежом</li>
+            <li>ProxyAPI / VseGPT / Polza.ai — рубли, карта РФ, чек</li>
+          </ul>
+        </article>
+        <article class="doc-card">
+          <h3><span>2</span>Что именно просить у API</h3>
+          <p>Генерация сайта — это один большой ответ со структурой JSON (секции, тексты, палитра). Правка — короткий ответ-патч. Поэтому нужен режим <b>JSON-ответа</b> и стриминг для заставки загрузки.</p>
+          <ul>
+            <li>temperature 0.4–0.7 для текстов</li>
+            <li>max_tokens ≥ 4 000 на генерацию</li>
+            <li>стрим — чтобы показывать прогресс, а не ждать 30 секунд</li>
+          </ul>
+        </article>
+        <article class="doc-card">
+          <h3><span>3</span>Ключи нельзя держать в браузере</h3>
+          <p>Сейчас ключ лежит в localStorage — это годится только для вашей личной проверки. В продакшене любой школьник достанет его из DevTools и потратит ваш баланс.</p>
+          <ul>
+            <li>нужен свой прокси-эндпоинт (Node/Python, 100 строк)</li>
+            <li>лимит запросов на пользователя</li>
+            <li>логирование расхода токенов по каждому проекту</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 01.1 ПРОВАЙДЕРЫ С ОПЛАТОЙ В РФ ================= -->
+  <section class="doc-section" id="providers">
+    <div class="wrap">
+      <span class="section-index">01.1 — оплата без зарубежной карты</span>
+      <h2>Ключ нейросети<br>можно купить в рублях.</h2>
+      <p class="lead-doc">Чтобы клиенту не пришлось оформлять зарубежную карту, в настройках ИИ есть готовый список провайдеров: выбираете из списка — адрес и модель подставляются сами. Ниже — кто что даёт. Цены и условия проверяйте на сайте провайдера: они меняются.</p>
+
+      <div class="table-wrap" style="margin-bottom:22px">
+        <table class="doc-table">
+          <thead>
+            <tr><th>Провайдер</th><th>Что даёт</th><th>Оплата</th><th>Бесплатно</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>GigaChat</b><br><span class="tag-mini">Сбер</span></td>
+              <td>Российские модели GigaChat, Pro, Max. Отдельная авторизация: client_id и client_secret.</td>
+              <td>Карта РФ, рубли</td>
+              <td>Стартовый пакет токенов при подключении</td>
+            </tr>
+            <tr>
+              <td><b>YandexGPT</b><br><span class="tag-mini">Yandex Cloud</span></td>
+              <td>OpenAI-совместимый эндпоинт, модели YandexGPT и открытые модели.</td>
+              <td>Карта РФ, счёт в рублях</td>
+              <td>Грант новым аккаунтам облака</td>
+            </tr>
+            <tr>
+              <td><b>ProxyAPI</b></td>
+              <td>Один ключ на GPT, Claude, Gemini и DeepSeek в формате OpenAI.</td>
+              <td>Карта РФ, рубли</td>
+              <td>Небольшой тестовый баланс</td>
+            </tr>
+            <tr>
+              <td><b>VseGPT</b></td>
+              <td>Шлюз к зарубежным моделям, формат запросов как у OpenAI.</td>
+              <td>Карта РФ, рубли</td>
+              <td>Нет</td>
+            </tr>
+            <tr>
+              <td><b>AITUNNEL</b></td>
+              <td>OpenAI, Anthropic, Google через один ключ.</td>
+              <td>Карта РФ</td>
+              <td>Пробные кредиты при регистрации</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="doc-grid">
+        <article class="doc-card">
+          <h3><span>0 ₽</span>Совсем бесплатный вариант</h3>
+          <p>Локальная модель на своём компьютере: Ollama + Qwen или Llama. Адрес <b>http://localhost:11434/v1</b>, ключ не нужен, интернет не нужен, лимитов нет — только скорость вашей машины.</p>
+          <ul>
+            <li>установить Ollama и скачать модель</li>
+            <li>запустить с OLLAMA_ORIGINS=*, иначе браузер не достучится</li>
+            <li>слабее GPT-4o на сложной вёрстке, но для текстов и правок хватает</li>
+          </ul>
+        </article>
+        <article class="doc-card">
+          <h3><span>free</span>Бесплатные тарифы</h3>
+          <p>У крупных провайдеров есть бесплатные лимиты: Google AI Studio (Gemini), Groq, Cloudflare Workers AI, бесплатные модели OpenRouter с суффиксом <b>:free</b>.</p>
+          <ul>
+            <li>хватает на десятки генераций в день</li>
+            <li>доступ из РФ у части сервисов ограничен</li>
+            <li>лимиты и модели меняются — проверяйте перед запуском</li>
+          </ul>
+        </article>
+        <article class="doc-card">
+          <h3><span>!</span>Что важно в продакшене</h3>
+          <p>GigaChat и часть российских API не отвечают на запросы прямо из браузера — нужен серверный прокси. Кнопка «Проверить подключение» в настройках покажет это сразу.</p>
+          <ul>
+            <li>ключи в localStorage — только для личной проверки</li>
+            <li>в продакшене ключ живёт на сервере</li>
+            <li>лимит запросов на пользователя обязателен</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 02 ДЕНЬГИ ================= -->
+  <section class="doc-section" id="money">
+    <div class="wrap">
+      <span class="section-index">02 — схема денег</span>
+      <h2>Пользователь платит —<br>часть остаётся вам.</h2>
+      <p class="lead-doc">Вы просили: несколько процентов уходит вам на карту, остальное пополняет баланс API. Схема рабочая, но провести её «в лоб» с карты пользователя нельзя — платёж всегда приходит на расчётный счёт продавца, а уже оттуда распределяется.</p>
+
+      <div class="money-flow" style="margin-bottom:22px">
+        <div class="flow-step">
+          <span class="pct">100%</span>
+          <b>Оплата на сайте</b>
+          <p>Пользователь платит 1 490 ₽ через ЮKassa / CloudPayments / Robokassa.</p>
+        </div>
+        <div class="flow-step">
+          <span class="pct">−2–3%</span>
+          <b>Эквайринг</b>
+          <p>Комиссия провайдера. У ЮKassa — от 0,4% с чеками, до 2,5% + НДС без них.</p>
+        </div>
+        <div class="flow-step">
+          <span class="pct">20%</span>
+          <b>Ваша комиссия</b>
+          <p>Ваша доля платформы. Остаётся на счёте ИП, дальше — выплата себе.</p>
+        </div>
+        <div class="flow-step">
+          <span class="pct">80%</span>
+          <b>В баланс API</b>
+          <p>Сервер пополняет ваш счёт у провайдера нейросетей. Именно с него списываются токены.</p>
+        </div>
+      </div>
+
+      <div class="doc-grid two">
+        <article class="doc-card">
+          <h3><span>₽</span>Кто подключает</h3>
+          <ul>
+            <li><b>ЮKassa</b> — карты, СБП, ЮMoney, SberPay; ИП и юрлица; чеки по 54-ФЗ. Комиссия от 0,4%.</li>
+            <li><b>CloudPayments</b> — карты, платёжные ссылки, выплаты физлицам и самозанятым.</li>
+            <li><b>Robokassa</b> — работает с ИП, ООО и <b>самозанятыми</b>; «Робочеки» закрывают 54-ФЗ и 422-ФЗ (НПД) без своей кассы. Самый быстрый старт, если вы самозанятый.</li>
+          </ul>
+          <p style="margin-top:10px">Для приёма нужны: ИНН, ОГРНИП или статус НПД, расчётный счёт, ссылка на сайт с офертой.</p>
+        </article>
+        <article class="doc-card">
+          <h3><span>↗</span>Как забрать свою часть</h3>
+          <ul>
+            <li><b>Самый простой путь:</b> ИП или самозанятый + расчётный счёт. Ваши 20% = доход ИП, снимаете на карту как обычный доход.</li>
+            <li><b>Сплитование платежей</b> (есть у ЮKassa и части агрегаторов) позволяет делить платёж между получателями автоматически — но подключается отдельно и под конкретную схему. Спросите менеджера при подключении.</li>
+            <li><b>Автопополнение API</b> со стороны пользователя невозможно: у провайдеров нет «оплаты от третьего лица». Пополняет только ваш сервер по расписанию или при падении баланса ниже порога.</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="doc-grid" style="margin-top:12px">
+        <article class="doc-card">
+          <h3><span>×1</span>Сколько стоит одна генерация</h3>
+          <p>Сайт ≈ 8 000 выходных токенов + 1 000 входных.</p>
+          <ul>
+            <li>GPT-4o mini: ≈ $0,005 ≈ 0,4 ₽</li>
+            <li>Gemini Flash: ≈ $0,02 ≈ 1,5 ₽</li>
+            <li>Claude Sonnet: ≈ $0,12 ≈ 9 ₽</li>
+          </ul>
+          <p style="margin-top:8px">Продавая «1 000 токенов за 100 ₽», вы держите наценку ×10–20 к себестоимости — это нормально для конструктора.</p>
+        </article>
+        <article class="doc-card">
+          <h3><span>₽</span>Почему тарифы выглядят как есть</h3>
+          <p>Старт 490 ₽ / 5 000 токенов — вход и проверка. Про 1 490 ₽ / 20 000 — основной (он же «популярный» в интерфейсе). Студия 3 990 ₽ / 60 000 — агентства.</p>
+          <ul>
+            <li>20% платформы зашито в <b>js/pricing.js</b> (<code>SB.platformFee</code>)</li>
+            <li>множители моделей ×1 / ×2 / ×3 — там же (<code>units</code>)</li>
+            <li>скидка годовой оплаты 20% — тоже константа</li>
+          </ul>
+        </article>
+        <article class="doc-card">
+          <h3><span>!</span>Налоги и чеки</h3>
+          <ul>
+            <li>УСН 6% с дохода или НПД 6% — считайте с полной суммы платежа, не с 20%</li>
+            <li>Чек обязателен на каждый платёж (54-ФЗ / 422-ФЗ для НПД)</li>
+            <li>Вернуть деньги за неиспользованные токены — по оферте; проще прописать «токены не возвращаются», но это проверяет Роспотребнадзор в спорных случаях</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 03 ЮРИДИЧЕСКОЕ ================= -->
+  <section class="doc-section" id="legal">
+    <div class="wrap">
+      <span class="section-index">03 — юридическое</span>
+      <h2>Без этих бумаг<br>платёж не подключить.</h2>
+      <p class="lead-doc">Платёжные провайдеры не включают приём денег, пока на сайте нет оферты, политики и реквизитов. Это же проверяют и пользователи — блок «политика» в редакторе для этого и нужен.</p>
+
+      <div class="doc-grid two">
+        <article class="doc-card">
+          <h3><span>§</span>Минимальный пакет</h3>
+          <ul class="check" style="margin-top:8px">
+            <li><b>Публичная оферта</b> — что продаёте (доступ к сервису и токены), цена, порядок оплаты, отказ</li>
+            <li><b>Политика конфиденциальности</b> — какие данные, зачем, сколько храните</li>
+            <li><b>Согласие на обработку ПД</b> — чекбокс в форме оплаты и в анкете</li>
+            <li><b>Реквизиты</b> — ИНН, ОГРНИП/ОГРН, адрес, контакты на каждой странице оплаты</li>
+            <li><b>Уведомление в Роскомнадзор</b> — об обработке персональных данных (бесплатно, через сайт РКН)</li>
+          </ul>
+        </article>
+        <article class="doc-card">
+          <h3><span>AI</span>Отдельно про нейросети</h3>
+          <ul>
+            <li><b>Чьи права на сгенерированный сайт</b> — пропишите, что контент передаётся пользователю, а вы не отвечаете за совпадения</li>
+            <li><b>Запрет на противоправный контент</b> — в оферте и в правилах использования</li>
+            <li><b>Возраст 18+</b> или согласие родителей — если пускаете школьников</li>
+            <li><b>Хранение персональных данных в РФ</b> (152-ФЗ) — база должна быть в российском облаке, если пользователи из РФ</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="warn-note" style="margin-top:12px">
+        <b>Важно:</b> Maneera не является юридической фирмой, и этот список — ориентир, а не заключение. Перед запуском оплат покажите оферту и политику юристу; типовые шаблоны есть у самих платёжных провайдеров в разделе «Документы для подключения».
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 04 СТАТУС ================= -->
+  <section class="doc-section" id="ready">
+    <div class="wrap">
+      <span class="section-index">04 — что готово</span>
+      <h2>Сайт уже работает,<br>не хватает трубы.</h2>
+      <p class="lead-doc">Ниже — честный статус каждого блока: что реально работает в браузере, что демонстрация и что нельзя включить без вас.</p>
+
+      <div class="table-wrap">
+        <table class="doc-table">
+          <thead><tr><th>Блок</th><th>Что внутри</th><th>Статус</th></tr></thead>
+          <tbody>
+            <tr><td><b>Градиент и оболочка</b></td><td>Переливающийся фон при скролле, лого Maneera, адаптив</td><td><span class="status-ready">готово</span></td></tr>
+            <tr><td><b>Главная</b></td><td>Что это, 8 возможностей, 3 шага, анкета, тарифы, проекты, футер</td><td><span class="status-ready">готово</span></td></tr>
+            <tr><td><b>Анкета</b></td><td>5 шагов, прогресс, живое превью, валидация</td><td><span class="status-ready">готово</span></td></tr>
+            <tr><td><b>Пластырь-кнопка</b></td><td>Зажать → потянуть → оторвать → генерация</td><td><span class="status-ready">готово</span></td></tr>
+            <tr><td><b>Заставка генерации</b></td><td>Линия прогресса, проценты, 4 шага</td><td><span class="status-ready">готово</span></td></tr>
+            <tr><td><b>Тарифы</b></td><td>Месяц/год, 3 плана, выбор модели, её возможности</td><td><span class="status-ready">готово</span></td></tr>
+            <tr><td><b>Редактор</b></td><td>Клик по элементу, ИИ-чат, темы, undo, экспорт HTML</td><td><span class="status-ready">готово</span></td></tr>
+            <tr><td><b>Генерация сайтов</b></td><td>Работает на локальных шаблонах и правилах</td><td><span class="status-demo">демо</span></td></tr>
+            <tr><td><b>Правки словами</b></td><td>Понимает ~20 базовых команд, остальное честно отклоняет</td><td><span class="status-demo">демо</span></td></tr>
+            <tr><td><b>Оплата</b></td><td>Форма, карта, проверка Луна, зачисление токенов в localStorage</td><td><span class="status-demo">демо, без списания</span></td></tr>
+            <tr><td><b>Настоящий ИИ</b></td><td>Адаптер есть, нужен ключ и CORS/прокси</td><td><span class="status-todo">нужен ключ</span></td></tr>
+            <tr><td><b>Эквайринг</b></td><td>Нужен аккаунт провайдера и реквизиты</td><td><span class="status-todo">нужен аккаунт</span></td></tr>
+            <tr><td><b>Аккаунты и база</b></td><td>Сейчас всё в localStorage браузера</td><td><span class="status-todo">нужен сервер</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 05 ШАГИ ================= -->
+  <section class="doc-section" id="steps">
+    <div class="wrap">
+      <span class="section-index">05 — что делать дальше</span>
+      <h2>Порядок,<br>в котором это запускается.</h2>
+
+      <div class="doc-grid">
+        <article class="doc-card">
+          <h3><span>01</span>Ключ нейросети (30 минут)</h3>
+          <ul>
+            <li>Завести аккаунт на ProxyAPI / VseGPT / Polza.ai — оплата картой РФ</li>
+            <li>Пополнить на 500–1 000 ₽</li>
+            <li>Вставить Base URL и ключ в «Подключить ИИ» на сайте</li>
+            <li>Проверить генерацию: сайт должен собраться уже нейросетью</li>
+          </ul>
+        </article>
+        <article class="doc-card">
+          <h3><span>02</span>Оферта и реквизиты (1–2 дня)</h3>
+          <ul>
+            <li>Оформить ИП или НПД, если ещё нет</li>
+            <li>Взять шаблон оферты у платёжного провайдера</li>
+            <li>Разместить политику, согласие и реквизиты на сайте</li>
+            <li>Подать уведомление в РКН</li>
+          </ul>
+        </article>
+        <article class="doc-card">
+          <h3><span>03</span>Эквайринг (3–7 дней)</h3>
+          <ul>
+            <li>Заявка в Robokassa (проще с НПД) или ЮKassa/CloudPayments</li>
+            <li>Прислать им ссылку на сайт с офертой</li>
+            <li>Получить shopId и секретный ключ</li>
+            <li>Подключить платёжную форму вместо демо-оплаты</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="doc-grid two" style="margin-top:12px">
+        <article class="doc-card">
+          <h3><span>04</span>Сервер (2–3 дня работы)</h3>
+          <p>Маленький Node-сервис на любом хостинге (200–500 ₽/мес):</p>
+          <ul>
+            <li><code>POST /api/generate</code> — держит ключ, ходит к модели</li>
+            <li><code>POST /api/webhook</code> — принимает событие от эквайринга, проверяет подпись</li>
+            <li>таблица <code>users</code>, <code>tokens</code>, <code>projects</code></li>
+            <li>крон: пополнение баланса API при остатке ниже порога</li>
+          </ul>
+        </article>
+        <article class="doc-card">
+          <h3><span>05</span>База и аккаунты</h3>
+          <ul>
+            <li>Postgres или Supabase (если нужен быстрый старт)</li>
+            <li>Вход по email-коду — без паролей</li>
+            <li>Перенос проектов из localStorage в базу</li>
+            <li>Хранение в РФ, если аудитория российская</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <footer class="doc-foot">
+    <div class="wrap" style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap">
+      <span>Maneera · документ подключения · 10.12.2026</span>
+      <span>цены провайдеров — ориентир, сверяйте в личном кабинете</span>
+    </div>
+  </footer>
+</main>
+</div>
+
+<script>
+(function () {
+  var bar = document.querySelector('.appbar');
+  window.addEventListener('scroll', function () {
+    bar.classList.toggle('is-stuck', window.scrollY > 24);
+  }, { passive: true });
+
+  var root = document.documentElement;
+  var raf = null;
+  function paint() {
+    raf = null;
+    var max = Math.max(1, document.body.scrollHeight - window.innerHeight);
+    var p = Math.min(1, window.scrollY / max);
+    root.style.setProperty('--ax', (Math.sin(p * Math.PI * 2) * 160).toFixed(1) + 'px');
+    root.style.setProperty('--ay', (p * 260).toFixed(1) + 'px');
+    document.querySelectorAll('.aurora-blob').forEach(function (el, i) {
+      el.style.filter = 'blur(90px) hue-rotate(' + (p * 70 * (i % 2 ? -1 : 1)).toFixed(1) + 'deg)';
+    });
+  }
+  window.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(paint); }, { passive: true });
+  paint();
+})();
+</script>
+</body>
+</html>
