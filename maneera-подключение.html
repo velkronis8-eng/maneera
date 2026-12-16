@@ -206,7 +206,7 @@
     <div class="wrap">
       <span class="section-index">01.1 — оплата без зарубежной карты</span>
       <h2>Ключ нейросети<br>можно купить в рублях.</h2>
-      <p class="lead-doc">Чтобы клиенту не пришлось оформлять зарубежную карту, в настройках ИИ есть готовый список провайдеров: выбираете из списка — адрес и модель подставляются сами. Ниже — кто что даёт. Цены и условия проверяйте на сайте провайдера: они меняются.</p>
+      <p class="lead-doc">Чтобы клиенту не пришлось оформлять зарубежную карту, в настройках ИИ есть готовый список провайдеров: выбираете из списка — адрес и модель подставляются сами. Провайдеры с пометкой «работает сразу» (ProxyAPI, VseGPT, AITUNNEL, Google Gemini, Mistral) принимают запросы прямо из браузера: вставили ключ — и всё работает. YandexGPT и GigaChat браузер не пускают (CORS): им нужен прокси-URL. Ниже — кто что даёт. Цены и условия проверяйте на сайте провайдера: они меняются.</p>
 
       <div class="table-wrap" style="margin-bottom:22px">
         <table class="doc-table">
@@ -215,32 +215,32 @@
           </thead>
           <tbody>
             <tr>
-              <td><b>GigaChat</b><br><span class="tag-mini">Сбер</span></td>
-              <td>Российские модели GigaChat, Pro, Max. Отдельная авторизация: client_id и client_secret.</td>
+              <td><b>GigaChat</b><br><span class="tag-mini">Сбер · нужен прокси</span></td>
+              <td>Российские модели GigaChat, Pro, Max. Отдельная авторизация: client_id и client_secret. Браузер напрямую не пускает (CORS).</td>
               <td>Карта РФ, рубли</td>
               <td>Стартовый пакет токенов при подключении</td>
             </tr>
             <tr>
-              <td><b>YandexGPT</b><br><span class="tag-mini">Yandex Cloud</span></td>
-              <td>OpenAI-совместимый эндпоинт, модели YandexGPT и открытые модели.</td>
+              <td><b>YandexGPT</b><br><span class="tag-mini">Yandex Cloud · нужен прокси</span></td>
+              <td>Yandex AI Studio, OpenAI-совместимый эндпоинт, модели YandexGPT. Браузер напрямую не пускает (CORS).</td>
               <td>Карта РФ, счёт в рублях</td>
               <td>Грант новым аккаунтам облака</td>
             </tr>
             <tr>
-              <td><b>ProxyAPI</b></td>
-              <td>Один ключ на GPT, Claude, Gemini и DeepSeek в формате OpenAI.</td>
+              <td><b>ProxyAPI</b><br><span class="tag-mini">работает сразу</span></td>
+              <td>Один ключ на GPT, Claude, Gemini и DeepSeek в формате OpenAI. Запросы прямо из браузера.</td>
               <td>Карта РФ, рубли</td>
               <td>Небольшой тестовый баланс</td>
             </tr>
             <tr>
-              <td><b>VseGPT</b></td>
-              <td>Шлюз к зарубежным моделям, формат запросов как у OpenAI.</td>
+              <td><b>VseGPT</b><br><span class="tag-mini">работает сразу</span></td>
+              <td>Шлюз к зарубежным моделям, формат запросов как у OpenAI. Запросы прямо из браузера.</td>
               <td>Карта РФ, рубли</td>
               <td>Нет</td>
             </tr>
             <tr>
-              <td><b>AITUNNEL</b></td>
-              <td>OpenAI, Anthropic, Google через один ключ.</td>
+              <td><b>AITUNNEL</b><br><span class="tag-mini">работает сразу</span></td>
+              <td>OpenAI, Anthropic, Google через один ключ. Запросы прямо из браузера.</td>
               <td>Карта РФ</td>
               <td>Пробные кредиты при регистрации</td>
             </tr>
@@ -269,7 +269,7 @@
         </article>
         <article class="doc-card">
           <h3><span>!</span>Что важно в продакшене</h3>
-          <p>GigaChat и часть российских API не отвечают на запросы прямо из браузера — нужен серверный прокси. Кнопка «Проверить подключение» в настройках покажет это сразу.</p>
+          <p>GigaChat и YandexGPT не отвечают на запросы прямо из браузера (CORS) — нужен прокси-URL. ProxyAPI, VseGPT, AITUNNEL, Google Gemini и Mistral работают из браузера напрямую: ключ вставили — заработало. Кнопка «Проверить подключение» в настройках покажет это сразу.</p>
           <ul>
             <li>ключи в localStorage — только для личной проверки</li>
             <li>в продакшене ключ живёт на сервере</li>
@@ -418,7 +418,7 @@
             <tr><td><b>Генерация сайтов</b></td><td>Работает на локальных шаблонах и правилах</td><td><span class="status-demo">демо</span></td></tr>
             <tr><td><b>Правки словами</b></td><td>Понимает ~20 базовых команд, остальное честно отклоняет</td><td><span class="status-demo">демо</span></td></tr>
             <tr><td><b>Оплата</b></td><td>Форма, карта, проверка Луна, зачисление токенов в localStorage</td><td><span class="status-demo">демо, без списания</span></td></tr>
-            <tr><td><b>Настоящий ИИ</b></td><td>Адаптер есть, нужен ключ и CORS/прокси</td><td><span class="status-todo">нужен ключ</span></td></tr>
+            <tr><td><b>Настоящий ИИ</b></td><td>ProxyAPI / VseGPT / AITUNNEL / Gemini / Mistral — ключ и сразу работает; YandexGPT / GigaChat — через прокси</td><td><span class="status-todo">нужен ключ</span></td></tr>
             <tr><td><b>Эквайринг</b></td><td>Нужен аккаунт провайдера и реквизиты</td><td><span class="status-todo">нужен аккаунт</span></td></tr>
             <tr><td><b>Аккаунты и база</b></td><td>Сейчас всё в localStorage браузера</td><td><span class="status-todo">нужен сервер</span></td></tr>
           </tbody>

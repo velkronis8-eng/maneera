@@ -742,7 +742,7 @@
         <div><span class="modal-kicker">Интеграция</span><h3 id="setTitle">Настоящий ИИ</h3></div>
         <button class="icon-btn" type="button" id="closeSettings" aria-label="Закрыть">×</button>
       </div>
-      <p class="modal-lead">Подключите реальную нейросеть. В списке — провайдеры с оплатой российской картой и бесплатные тарифы. Ключ хранится только в этом браузере и никуда не отправляется, кроме выбранного API.</p>
+      <p class="modal-lead">Выберите провайдера с пометкой «работает сразу», вставьте API-ключ и нажмите «Проверить подключение» — Maneera начнёт писать сайты нейросетью. Модель и Base URL уже заполнены. Ключ хранится только в этом браузере и отправляется только в выбранный API.</p>
       <label class="field"><span>Провайдер</span>
         <select id="set-provider"></select>
       </label>
@@ -751,11 +751,13 @@
         <label class="field"><span>Модель</span><input id="set-model" type="text" list="setModelList" placeholder="gpt-4o-mini"><datalist id="setModelList"></datalist></label>
         <label class="field"><span>Base URL</span><input id="set-baseurl" type="text" placeholder="https://api.example.com/v1"></label>
       </div>
+      <label class="field" id="setYandexFolderField" hidden><span>Folder ID (каталог Yandex Cloud)</span><input id="set-folderid" type="text" placeholder="b1g…" autocomplete="off"></label>
       <label class="field"><span>API-ключ</span><input id="set-key" type="password" placeholder="sk-…" autocomplete="off"></label>
       <div class="modal-grid" id="setGigaChatFields" hidden>
         <label class="field"><span>GigaChat client_id</span><input id="set-clientid" type="text" placeholder="из личного кабинета" autocomplete="off"></label>
         <label class="field"><span>GigaChat client_secret</span><input id="set-clientsecret" type="password" placeholder="секрет" autocomplete="off"></label>
       </div>
+      <label class="field" id="setProxyField" hidden><span>Прокси-URL (необязательно)</span><input id="set-proxyurl" type="text" placeholder="https://ваш-прокси.workers.dev/v1" autocomplete="off"></label>
       <label class="switch-row">
         <input type="checkbox" id="set-enable">
         <span>Использовать API вместо демо-ИИ</span>

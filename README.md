@@ -30,11 +30,11 @@ Maneera — ИИ-конструктор одностраничных сайто�
 
 | Группа | Провайдеры |
 |---|---|
-| Оплата российской картой | GigaChat (Сбер), YandexGPT (Yandex Cloud), ProxyAPI, VseGPT, AITUNNEL |
+| Оплата российской картой | **ProxyAPI, VseGPT, AITUNNEL** — работают сразу из браузера; GigaChat (Сбер), YandexGPT (Yandex Cloud) — нужен прокси |
 | Бесплатно | Ollama (локально), Google Gemini, Groq, OpenRouter (`:free`), Cerebras, Mistral, Cloudflare Workers AI, NVIDIA NIM |
 | Свой API | любой OpenAI-совместимый `/chat/completions` |
 
-> Ключ хранится только в этом браузере. GigaChat и Yandex Cloud не отдают CORS браузеру — для них нужен серверный прокси. Без ключей работает демо-движок.
+> Ключ хранится только в этом браузере и уходит прямо в API выбранного провайдера. ProxyAPI, VseGPT, AITUNNEL, Google Gemini и Mistral принимают запросы из браузера (CORS) — ключ вставили, и всё работает. GigaChat и Yandex Cloud CORS не отдают — им нужен прокси-URL (поле в настройках). Без ключей работает демо-движок.
 
 ## Тарифы
 
