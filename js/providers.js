@@ -3,43 +3,15 @@
 
   // Провайдеры нейросетей для конструктора Maneera.
   // group: "ru" — оплата российской картой, "free" — есть бесплатный доступ.
+  // worksInBrowser: true — API принимает запросы прямо из браузера (CORS), ключ работает сразу.
+  // needsProxy: true — облачный API не отдаёт CORS-заголовки, напрямую из браузера не работает.
   const PROVIDERS = [
-    {
-      id: "gigachat",
-      name: "GigaChat (Сбер)",
-      group: "ru",
-      api: "gigachat",
-      baseUrl: "https://gigachat.devices.sberbank.ru/api/v1",
-      model: "GigaChat",
-      models: ["GigaChat", "GigaChat-Pro", "GigaChat-Max"],
-      auth: "OAuth: client_id + client_secret из личного кабинета GigaChat API",
-      paid: "Оплата картой РФ, тарифы в рублях",
-      free: "Стартовый бесплатный пакет токенов при подключении",
-      keyUrl: "https://developers.sber.ru/portal/products/gigachat-api",
-      note: "Российская модель. Нужны client_id и client_secret, ключ OAuth живёт 30 минут — обновляется автоматически.",
-      cors: "Браузерный запрос напрямую блокируется CORS: нужен серверный прокси или локальный запуск с разрешённым origin."
-    },
-    {
-      id: "yandexgpt",
-      name: "YandexGPT (Yandex Cloud)",
-      group: "ru",
-      api: "openai",
-      baseUrl: "https://llm.api.cloud.yandex.net/v1",
-      model: "gpt://<каталог>/yandexgpt-lite",
-      models: ["gpt://<каталог>/yandexgpt-lite", "gpt://<каталог>/yandexgpt", "gpt://<каталог>/llama-lite"],
-      auth: "API-ключ сервисного аккаунта вида AQVN… (это не sk-), в модели нужен folder_id",
-      keyPlaceholder: "AQVN…",
-      paid: "Оплата картой РФ, счёт в рублях",
-      free: "Грант для новых аккаунтов Yandex Cloud",
-      keyUrl: "https://yandex.cloud/ru/docs/foundation-models/",
-      note: "OpenAI-совместимый эндпоинт. В имени модели вместо <каталог> подставьте folder_id.",
-      cors: "Работает из браузера при разрешённом CORS на ключе; иначе нужен прокси."
-    },
     {
       id: "proxyapi",
       name: "ProxyAPI (агрегатор)",
       group: "ru",
       api: "openai",
+      worksInBrowser: true,
       baseUrl: "https://api.proxyapi.ru/openai/v1",
       model: "gpt-4o-mini",
       models: ["gpt-4o-mini", "gpt-4o", "claude-sonnet-4", "gemini-2.5-flash", "deepseek-chat"],
@@ -47,14 +19,15 @@
       paid: "Оплата картой РФ, один счёт на все зарубежные модели",
       free: "Нет, но есть минимальный тестовый баланс",
       keyUrl: "https://proxyapi.ru/",
-      note: "Один ключ на GPT, Claude, Gemini и DeepSeek. Удобно, когда не хочется заводить зарубежную карту.",
-      cors: "OpenAI-совместимый, обычно разрешает запросы из браузера."
+      note: "Один ключ на GPT, Claude, Gemini и DeepSeek. Вставили ключ — работает сразу из браузера.",
+      cors: "Работает прямо из браузера: вставьте ключ и нажмите «Проверить подключение»."
     },
     {
       id: "vsegpt",
       name: "VseGPT",
       group: "ru",
       api: "openai",
+      worksInBrowser: true,
       baseUrl: "https://api.vsegpt.ru/v1",
       model: "openai/gpt-4o-mini",
       models: ["openai/gpt-4o-mini", "anthropic/claude-sonnet-4", "google/gemini-2.5-flash", "deepseek/deepseek-chat"],
@@ -63,13 +36,14 @@
       free: "Нет",
       keyUrl: "https://vsegpt.ru/",
       note: "Российский шлюз к зарубежным моделям, OpenAI-совместимый формат запросов.",
-      cors: "CORS разрешён для браузерных клиентов."
+      cors: "Работает прямо из браузера: вставьте ключ и нажмите «Проверить подключение»."
     },
     {
       id: "aitunnel",
       name: "AITUNNEL",
       group: "ru",
       api: "openai",
+      worksInBrowser: true,
       baseUrl: "https://api.aitunnel.ru/v1",
       model: "gpt-4o-mini",
       models: ["gpt-4o-mini", "gpt-4o", "claude-sonnet-4", "gemini-2.5-flash"],
@@ -78,13 +52,48 @@
       free: "Есть пробные кредиты при регистрации",
       keyUrl: "https://aitunnel.ru/",
       note: "Шлюз к OpenAI, Anthropic и Google с оплатой в рублях.",
-      cors: "Обычно разрешает браузерные запросы."
+      cors: "Работает прямо из браузера: вставьте ключ и нажмите «Проверить подключение»."
+    },
+    {
+      id: "yandexgpt",
+      name: "YandexGPT (Yandex Cloud)",
+      group: "ru",
+      api: "yandex",
+      needsProxy: true,
+      folderField: true,
+      baseUrl: "https://ai.api.cloud.yandex.net/v1",
+      model: "yandexgpt-5.1",
+      models: ["yandexgpt-5.1", "aliceai-llm-flash"],
+      auth: "API-ключ сервисного аккаунта (начинается с AQVN…) и Folder ID каталога",
+      keyPlaceholder: "AQVN…",
+      paid: "Оплата картой РФ, счёт в рублях",
+      free: "Грант для новых аккаунтов Yandex Cloud",
+      keyUrl: "https://aistudio.yandex.ru/",
+      note: "Актуальный эндпоинт Yandex AI Studio: ai.api.cloud.yandex.net/v1, ключ передаётся как Api-Key, каталог — в Folder ID.",
+      cors: "Яндекс не пускает запросы из браузера напрямую (CORS). Без прокси ключ не заработает — выберите ProxyAPI, VseGPT или AITUNNEL."
+    },
+    {
+      id: "gigachat",
+      name: "GigaChat (Сбер)",
+      group: "ru",
+      api: "gigachat",
+      needsProxy: true,
+      baseUrl: "https://gigachat.devices.sberbank.ru/api/v1",
+      model: "GigaChat",
+      models: ["GigaChat", "GigaChat-Pro", "GigaChat-Max"],
+      auth: "OAuth: client_id + client_secret из личного кабинета GigaChat API",
+      paid: "Оплата картой РФ, тарифы в рублях",
+      free: "Стартовый бесплатный пакет токенов при подключении",
+      keyUrl: "https://developers.sber.ru/portal/products/gigachat-api",
+      note: "Российская модель. Нужны client_id и client_secret, ключ OAuth живёт 30 минут — обновляется автоматически.",
+      cors: "GigaChat не принимает запросы из браузера напрямую (CORS). Нужен прокси-URL или выберите ProxyAPI, VseGPT, AITUNNEL."
     },
     {
       id: "ollama",
       name: "Локальная модель (Ollama)",
       group: "free",
       api: "openai",
+      worksInBrowser: true,
       baseUrl: "http://localhost:11434/v1",
       model: "qwen2.5:7b",
       models: ["qwen2.5:7b", "llama3.1:8b", "mistral:7b", "gemma2:9b"],
@@ -101,6 +110,7 @@
       name: "Google Gemini (бесплатный тариф)",
       group: "free",
       api: "openai",
+      worksInBrowser: true,
       baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
       model: "gemini-2.5-flash",
       models: ["gemini-2.5-flash", "gemini-2.5-pro"],
@@ -109,7 +119,7 @@
       free: "Бесплатный тариф с дневным лимитом запросов",
       keyUrl: "https://aistudio.google.com/apikey",
       note: "Бесплатного лимита хватает на десятки генераций в день. Доступ из РФ ограничен.",
-      cors: "OpenAI-совместимый режим, браузерные запросы разрешены."
+      cors: "OpenAI-совместимый режим: ключ работает прямо из браузера."
     },
     {
       id: "groq",
@@ -161,6 +171,7 @@
       name: "Mistral La Plateforme (бесплатный план)",
       group: "free",
       api: "openai",
+      worksInBrowser: true,
       baseUrl: "https://api.mistral.ai/v1",
       model: "mistral-small-latest",
       models: ["mistral-small-latest", "mistral-large-latest", "open-mistral-nemo"],
@@ -169,7 +180,7 @@
       free: "Бесплатный план с лимитами по запросам",
       keyUrl: "https://console.mistral.ai/api-keys/",
       note: "Европейские открытые модели, хороший русский язык, OpenAI-совместимый API.",
-      cors: "Браузерные запросы обычно разрешены."
+      cors: "Ключ работает прямо из браузера."
     },
     {
       id: "cloudflare",

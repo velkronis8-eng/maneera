@@ -15,14 +15,46 @@
     return !!(p && p.api === "gigachat");
   }
 
+  function isYandex() {
+    const p = currentProvider();
+    return !!(p && p.api === "yandex");
+  }
+
+  function apiBase(s) {
+    return ((s.proxyUrl || "").trim() || (s.baseUrl || "").trim()).replace(/\/+$/, "");
+  }
+
+  function yandexFolder(s) {
+    return String(s.folderId || "").trim();
+  }
+
+  function buildModel(s, yandex) {
+    const raw = String(s.model || "").trim();
+    if (!yandex) return raw;
+    const folder = yandexFolder(s);
+    if (raw.indexOf("gpt://") === 0) {
+      if (/<каталог>|<folder_id>/.test(raw)) {
+        if (!folder) throw new Error("Для YandexGPT укажите Folder ID (каталог Yandex Cloud) в настройках.");
+        return raw.replace(/<каталог>|<folder_id>/g, folder);
+      }
+      return raw;
+    }
+    if (!folder) throw new Error("Для YandexGPT укажите Folder ID (каталог Yandex Cloud) в настройках.");
+    return "gpt://" + folder + "/" + raw;
+  }
+
   function apiReady() {
     const s = settings();
     if (!s.enabled) return false;
-    const base = (s.baseUrl || "").trim();
+    const provider = currentProvider();
+    const base = apiBase(s);
     const model = (s.model || "").trim();
     if (!base || !model) return false;
+    if (provider && provider.needsProxy && !(s.proxyUrl || "").trim()) return false;
     if (isGigaChat()) return !!(s.clientId || "").trim() && !!(s.clientSecret || "").trim();
-    return !!(s.key || "").trim();
+    if (!(s.key || "").trim()) return false;
+    if (isYandex() && !yandexFolder(s) && !/^gpt:\/\/(?!<каталог>|<folder_id>)[^/]+\//.test(model)) return false;
+    return true;
   }
 
   function status() {
@@ -33,7 +65,14 @@
       return {
         mode: "api",
         label: "API · " + s.model,
-        note: "Запросы идут напрямую в " + name + " (" + s.baseUrl + ")"
+        note: "Запросы идут в " + (s.proxyUrl ? "прокси " + s.proxyUrl : name + " (" + apiBase(s) + ")")
+      };
+    }
+    if (s.enabled && provider && provider.needsProxy && !(s.proxyUrl || "").trim()) {
+      return {
+        mode: "mock",
+        label: "демо-ИИ",
+        note: provider.name + " не принимает запросы из браузера напрямую (CORS). Выберите ProxyAPI / VseGPT / AITUNNEL — ключ от них заработает сразу, без прокси."
       };
     }
     if (s.enabled) {
@@ -98,24 +137,31 @@
 
   /* ---------- общий вызов ---------- */
   function chatEndpoint(s) {
-    return s.baseUrl.replace(/\/+$/, "") + "/chat/completions";
+    return apiBase(s) + "/chat/completions";
   }
 
   function modelsEndpoint(s) {
-    return s.baseUrl.replace(/\/+$/, "") + "/models";
+    return apiBase(s) + "/models";
   }
 
   async function request(messages, maxTokens, timeoutMs) {
     const s = settings();
+    const provider = currentProvider();
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs || 120000);
     const gigachat = isGigaChat();
+    const yandex = isYandex();
+    const hasProxy = !!(s.proxyUrl || "").trim();
     const headers = { "Content-Type": "application/json" };
     let token = (s.key || "").trim();
     if (gigachat) token = await gigachatAuth(false);
-    if (token) headers.Authorization = "Bearer " + token;
+    if (token) headers.Authorization = (yandex ? "Api-Key " : "Bearer ") + token;
+    if (yandex) {
+      const folder = yandexFolder(s);
+      if (folder) headers["OpenAI-Project"] = folder;
+    }
     const payload = {
-      model: s.model,
+      model: buildModel(s, yandex),
       messages: messages,
       temperature: 0.7
     };
@@ -130,12 +176,14 @@
       });
     } catch (e) {
       clearTimeout(timer);
-      if (gigachat) throw new Error("GigaChat: запрос не прошёл. Скорее всего сервер не разрешает CORS из браузера — нужен прокси.");
-      const p = currentProvider();
-      const hint = p && /Yandex|GigaChat/i.test(p.name)
-        ? " " + p.name + " не отдаёт CORS браузеру: запрос из страницы блокируется ещё до проверки ключа — нужен свой прокси. Ключ при этом может быть верным."
-        : " Проверьте адрес, интернет и CORS-доступ.";
-      throw new Error("Не удалось связаться с API." + hint + " Можно продолжать в демо-режиме.");
+      if (gigachat && !hasProxy) throw new Error("GigaChat не принимает запросы из браузера напрямую (CORS). Укажите прокси-URL в настройках или выберите ProxyAPI / VseGPT / AITUNNEL — они работают сразу. Ключ при этом может быть верным.");
+      if (provider && provider.needsProxy && !hasProxy) {
+        throw new Error(provider.name + " не принимает запросы из браузера напрямую (CORS): без прокси ключ не заработает. Выберите ProxyAPI, VseGPT или AITUNNEL — они работают сразу из браузера, либо укажите прокси-URL.");
+      }
+      const hint = hasProxy
+        ? " Проверьте прокси-URL, интернет и доступность API."
+        : " Проверьте адрес, интернет и CORS-доступ (провайдер должен разрешать запросы из браузера).";
+      throw new Error("Не удалось связаться с API." + hint);
     }
     clearTimeout(timer);
     if (!response.ok) {

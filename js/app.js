@@ -758,9 +758,10 @@
       const items = SB.providersByGroup(group);
       if (!items.length) return "";
       const title = SB.providerGroups[group] || group;
-      return '<optgroup label="' + esc(title) + '">' + items.map(item =>
-        '<option value="' + item.id + '">' + esc(item.name) + (item.group === "free" ? " · бесплатно" : "") + '</option>'
-      ).join("") + "</optgroup>";
+      return '<optgroup label="' + esc(title) + '">' + items.map(item => {
+        const suffix = item.needsProxy ? " · нужен прокси" : (item.worksInBrowser ? " · работает сразу" : "");
+        return '<option value="' + item.id + '">' + esc(item.name + suffix) + '</option>';
+      }).join("") + "</optgroup>";
     }).join("");
   }
 
@@ -775,21 +776,32 @@
     const provider = (SB.getProvider && SB.getProvider(settings.provider)) || null;
     const providerId = provider ? provider.id : "custom";
     $("set-provider").value = providerId;
-    $("set-model").value = settings.model || (provider ? provider.model : "");
-    $("set-baseurl").value = settings.baseUrl || (provider ? provider.baseUrl : "");
+    let model = settings.model || (provider ? provider.model : "");
+    let baseUrl = settings.baseUrl || (provider ? provider.baseUrl : "");
+    if (provider && provider.id === "yandexgpt") {
+      if (!model || model.indexOf("<каталог>") !== -1) model = provider.model;
+      if (/llm\.api\.cloud\.yandex\.net/.test(baseUrl)) baseUrl = provider.baseUrl;
+    }
+    $("set-model").value = model;
+    $("set-baseurl").value = baseUrl;
     $("set-key").value = settings.key || "";
     $("set-key").placeholder = (provider && provider.keyPlaceholder) || "ключ провайдера";
     $("set-clientid").value = settings.clientId || "";
     $("set-clientsecret").value = settings.clientSecret || "";
+    $("set-folderid").value = settings.folderId || "";
+    $("set-proxyurl").value = settings.proxyUrl || "";
     $("setGigaChatFields").hidden = providerId !== "gigachat";
+    $("setYandexFolderField").hidden = !(provider && provider.folderField);
+    $("setProxyField").hidden = !(provider && (provider.needsProxy || provider.id === "custom"));
     const list = $("setModelList");
     if (list) {
       list.innerHTML = (provider && provider.models || [])
-        .map(model => '<option value="' + esc(model) + '"></option>')
+        .map(item => '<option value="' + esc(item) + '"></option>')
         .join("");
     }
     renderProviderHint(provider);
     $("setTestResult").hidden = true;
+    updateSettingsNote();
   }
 
   function renderProviderHint(provider) {
@@ -804,22 +816,48 @@
     if (provider.paid) parts.push('<span class="ph-line"><b>Оплата:</b> ' + esc(provider.paid) + "</span>");
     if (provider.free) parts.push('<span class="ph-line"><b>Бесплатно:</b> ' + esc(provider.free) + "</span>");
     parts.push('<span class="ph-line"><b>Авторизация:</b> ' + esc(provider.auth) + "</span>");
-    parts.push('<span class="ph-line"><b>Нюанс:</b> ' + esc(provider.cors || provider.note) + "</span>");
+    if (provider.worksInBrowser) {
+      parts.push('<span class="ph-line"><b>Подключение:</b> ' + esc(provider.cors || "работает прямо из браузера.") + "</span>");
+    } else if (provider.cors || provider.note) {
+      parts.push('<span class="ph-line"><b>Нюанс:</b> ' + esc(provider.cors || provider.note) + "</span>");
+    }
     if (provider.keyUrl) {
       parts.push('<a class="ph-link" href="' + esc(provider.keyUrl) + '" target="_blank" rel="noopener">Где взять ключ →</a>');
     }
     box.innerHTML = parts.join("");
   }
 
+  function updateSettingsNote() {
+    const note = $("setNote");
+    if (!note || !$("set-provider")) return;
+    const provider = (SB.getProvider && SB.getProvider($("set-provider").value)) || null;
+    const proxyUrl = (($("set-proxyurl") && $("set-proxyurl").value) || "").trim();
+    note.classList.remove("warn");
+    if (provider && provider.needsProxy && !proxyUrl) {
+      note.classList.add("warn");
+      note.textContent = provider.id === "yandexgpt"
+        ? "Yandex Cloud не разрешает браузеру обращаться к своему API напрямую (CORS), поэтому ключ Яндекса отсюда не заработает. Выберите ProxyAPI, VseGPT или AITUNNEL (оплата картой РФ) — там достаточно вставить ключ. Если у вас уже есть свой прокси — впишите его в «Прокси-URL»."
+        : "GigaChat не разрешает браузеру обращаться к своему API напрямую (CORS): укажите прокси-URL или выберите ProxyAPI, VseGPT или AITUNNEL.";
+      return;
+    }
+    if (provider && provider.needsProxy && proxyUrl) {
+      note.textContent = "Прокси указан: запросы пойдут через него. Нажмите «Проверить подключение».";
+      return;
+    }
+    note.textContent = "Вставьте API-ключ и нажмите «Проверить подключение» — при успехе подключение включится автоматически.";
+  }
+
   function openSettings() {
     const settings = SB.Store.getSettings();
     syncProviderFields(settings);
     $("set-enable").checked = !!settings.enabled;
-    $("setNote").classList.remove("warn");
-    $("setNote").textContent = "Провайдер ещё не подключён: адаптер готов, но требует ключ и CORS-доступ к API.";
     $("settingsModal").hidden = false;
     document.body.classList.add("has-modal");
-    setTimeout(() => $("set-baseurl").focus(), 40);
+    setTimeout(() => {
+      const provider = SB.getProvider && SB.getProvider($("set-provider").value);
+      const target = provider && provider.folderField && !$("set-folderid").value ? $("set-folderid") : $("set-key");
+      target.focus();
+    }, 40);
   }
 
   function closeSettings() {
@@ -836,18 +874,32 @@
       key: $("set-key").value.trim(),
       clientId: $("set-clientid").value.trim(),
       clientSecret: $("set-clientsecret").value.trim(),
+      folderId: $("set-folderid").value.trim(),
+      proxyUrl: $("set-proxyurl").value.trim(),
       enabled: $("set-enable").checked
     };
   }
 
   function settingsProblem(settings) {
     if (!settings.enabled) return "";
+    const provider = (SB.getProvider && SB.getProvider(settings.provider)) || null;
     if (!settings.baseUrl || !settings.model) return "Заполните Base URL и модель.";
+    if (/[<>]/.test(settings.model) || /[<>]/.test(settings.baseUrl)) {
+      return "В шаблоне остались угловые скобки — впишите свои значения (например, Folder ID вместо <каталог>).";
+    }
     if (settings.provider === "gigachat") {
       if (!settings.clientId || !settings.clientSecret) return "Для GigaChat нужны client_id и client_secret.";
-      return "";
+    } else if (!settings.key) {
+      return "Впишите API-ключ провайдера.";
     }
-    if (!settings.key) return "Впишите API-ключ провайдера.";
+    if (provider && provider.folderField && !settings.folderId && settings.model.indexOf("gpt://") !== 0) {
+      return "Для YandexGPT укажите Folder ID каталога (его видно в AI Studio под названием каталога).";
+    }
+    if (provider && provider.needsProxy && !settings.proxyUrl) {
+      return provider.id === "yandexgpt"
+        ? "Yandex Cloud не пускает браузер напрямую (CORS). Укажите прокси-URL или выберите ProxyAPI / VseGPT / AITUNNEL — они работают сразу."
+        : "GigaChat не пускает браузер напрямую (CORS). Укажите прокси-URL или выберите ProxyAPI / VseGPT / AITUNNEL.";
+    }
     return "";
   }
 
@@ -883,7 +935,8 @@
     $("testSettings").disabled = false;
     if (answer.ok) {
       result.classList.add("ok");
-      result.textContent = "Связь есть: ответ за " + Math.round(answer.ms / 100) / 10 + " с. «" + answer.answer + "»";
+      result.textContent = "Связь есть: ответ за " + Math.round(answer.ms / 100) / 10 + " с. «" + answer.answer + "». Подключение включено — нажмите «Сохранить».";
+      $("set-enable").checked = true;
     } else {
       result.classList.add("warn");
       result.textContent = "Не подключилось: " + answer.error;
@@ -1113,20 +1166,24 @@
     $("saveSettings").addEventListener("click", saveSettings);
     $("testSettings").addEventListener("click", testSettings);
     $("set-enable").addEventListener("change", () => { $("setNote").classList.remove("warn"); });
+    $("set-proxyurl").addEventListener("input", updateSettingsNote);
     $("set-provider").addEventListener("change", () => {
       const provider = SB.getProvider($("set-provider").value);
       const current = collectSettings();
       const keepCustom = provider.id === "custom";
-      $("set-model").value = current.model && !provider.models.length ? current.model : provider.model;
+      $("set-model").value = keepCustom ? current.model : provider.model;
       $("set-baseurl").value = keepCustom ? current.baseUrl : provider.baseUrl;
       $("set-key").value = provider.id === "gigachat" ? "" : current.key;
       $("set-key").placeholder = provider.keyPlaceholder || "ключ провайдера";
       $("setGigaChatFields").hidden = provider.id !== "gigachat";
+      $("setYandexFolderField").hidden = !provider.folderField;
+      $("setProxyField").hidden = !(provider.needsProxy || provider.id === "custom");
       $("setModelList").innerHTML = (provider.models || [])
         .map(model => '<option value="' + esc(model) + '"></option>')
         .join("");
       renderProviderHint(provider);
       $("setTestResult").hidden = true;
+      updateSettingsNote();
     });
 
     document.addEventListener("keydown", event => {
