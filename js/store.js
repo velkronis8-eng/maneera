@@ -83,10 +83,14 @@
 
   function defaultSettings() {
     return {
-      provider: "openai",
+      provider: "proxyapi",
       baseUrl: "",
       model: "",
       key: "",
+      clientId: "",
+      clientSecret: "",
+      folderId: "",
+      proxyUrl: "",
       enabled: false
     };
   }
