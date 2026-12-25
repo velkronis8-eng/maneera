@@ -1,31 +1,65 @@
 (function () {
   const SB = window.SB = window.SB || {};
 
-  // Встроенная бесплатная нейросеть Maneera AI — Pollinations.AI (модель openai-fast).
-  // Ключ не нужен. Бесплатный тариф отвечает примерно раз в 45 секунд и ограничивает ответ
-  // 1500 токенами, поэтому нейросеть пишет тексты и разбирает свободные правки, а вёрстку
-  // и готовый HTML-документ собирает шаблон Maneera.
-  const BUILTIN = {
-    id: "builtin",
-    name: "Maneera AI",
-    url: "https://text.pollinations.ai/openai",
-    models: ["openai-fast", "openai"]
-  };
+  // Встроенные бесплатные нейросети Maneera AI. Ключи и регистрация не нужны:
+  // запросы идут прямо из браузера. Если у одной сети закончился лимит (402/429)
+  // или она ответила ошибкой/не по формату — запрос сразу уходит следующей.
+  const PROVIDERS = [
+    {
+      id: "pollinations",
+      name: "Maneera AI",
+      url: "https://text.pollinations.ai/openai",
+      models: ["openai-fast"],
+      timeoutMs: 60000
+    },
+    {
+      id: "ovh",
+      name: "OVH AI",
+      url: "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",
+      models: [
+        "Meta-Llama-3_3-70B-Instruct",
+        "Mistral-Small-3.2-24B-Instruct-2506",
+        "gemma-4-26b-a4b"
+      ],
+      timeoutMs: 20000
+    },
+    {
+      id: "aihorde",
+      name: "AI Horde",
+      url: "https://oai.aihorde.net/v1/chat/completions",
+      models: ["Qwen/Qwen4-35B-A3B", "Qwen/Qwen3.8-Flash-Next"],
+      timeoutMs: 60000
+    }
+  ];
 
   const THEME_IDS = ["minimal", "tech", "warm", "premium", "bold"];
   const SECTION_IDS = ["about", "services", "gallery", "pricing", "team", "testimonials", "faq", "contacts"];
+  const CD_KEY = "saitmaster.aiCooldowns.v1";
+
+  let cooldowns = {};
+  let lastUsed = null;
+
+  try {
+    const stored = JSON.parse(localStorage.getItem(CD_KEY) || "{}");
+    if (stored && typeof stored === "object") cooldowns = stored;
+  } catch (e) { cooldowns = {}; }
+
+  function saveCooldowns() {
+    try { localStorage.setItem(CD_KEY, JSON.stringify(cooldowns)); } catch (e) { /* ignore */ }
+  }
+
+  function setCooldown(key, ms) {
+    cooldowns[key] = Date.now() + ms;
+    saveCooldowns();
+  }
 
   function sleep(ms) {
     return new Promise(function (resolve) { setTimeout(resolve, ms); });
   }
 
   function provider() {
-    return {
-      id: BUILTIN.id,
-      name: BUILTIN.name,
-      baseUrl: BUILTIN.url,
-      model: BUILTIN.models[0]
-    };
+    const p = PROVIDERS[0];
+    return { id: p.id, name: p.name, baseUrl: p.url, model: p.models[0] };
   }
 
   function apiReady() {
@@ -36,7 +70,7 @@
     return {
       mode: "api",
       label: "ИИ · бесплатно",
-      note: "Встроенная бесплатная нейросеть Maneera AI уже работает. Ключи, регистрация и настройки не нужны."
+      note: "Встроенные бесплатные нейросети Maneera AI (Maneera AI, OVH AI, AI Horde) с автопереключением при лимитах. Ключи, регистрация и настройки не нужны; на крайний случай есть локальный движок."
     };
   }
 
@@ -44,73 +78,148 @@
     return "https://text.pollinations.ai/models";
   }
 
-  // Запрос к нейросети. При 402/429 (бесплатный лимит — 1 ответ раз в ~45 секунд)
-  // ждём retry-after и повторяем запрос, пока позволяет общий бюджет времени.
-  async function request(messages, timeoutMs) {
-    const budget = timeoutMs || 150000;
+  function listProviders() {
+    return PROVIDERS.map(function (p) {
+      return { id: p.id, name: p.name, models: p.models.slice() };
+    });
+  }
+
+  function extractText(data) {
+    const choice = data && data.choices && data.choices[0];
+    const msg = choice && choice.message;
+    if (!msg) return "";
+    let c = msg.content;
+    if (Array.isArray(c)) {
+      c = c.map(function (x) {
+        if (typeof x === "string") return x;
+        return (x && (x.text || x.content)) || "";
+      }).join("");
+    }
+    if (typeof c === "string" && c.trim()) return c.trim();
+    return "";
+  }
+
+  function parseWaitMs(response, text) {
+    let sec = 0;
+    try {
+      const header = response.headers.get("retry-after");
+      if (header && !isNaN(parseInt(header, 10))) sec = parseInt(header, 10);
+    } catch (e) { /* ignore */ }
+    if (!sec) {
+      const m = String(text || "").match(/retry after\s*(\d+)\s*s/i);
+      if (m) sec = parseInt(m[1], 10);
+    }
+    if (!sec) {
+      try {
+        const j = JSON.parse(text);
+        const e = j && j.error;
+        if (e && e.metadata && typeof e.metadata.retry_after === "number") sec = e.metadata.retry_after;
+      } catch (e) { /* ignore */ }
+    }
+    if (!sec) sec = 45;
+    return Math.min(Math.max(sec, 3), 300) * 1000;
+  }
+
+  async function callModel(p, model, messages, timeoutMs) {
+    const started = Date.now();
+    const controller = new AbortController();
+    const timer = setTimeout(function () { controller.abort(); }, timeoutMs);
+    try {
+      const response = await fetch(p.url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ model: model, messages: messages }),
+        signal: controller.signal
+      });
+      let bodyText = "";
+      try { bodyText = await response.text(); } catch (e) { bodyText = ""; }
+      clearTimeout(timer);
+
+      if (response.status === 402 || response.status === 429) {
+        return {
+          ok: false,
+          kind: "quota",
+          waitMs: parseWaitMs(response, bodyText),
+          error: new Error("У нейросети «" + p.name + "» закончился бесплатный лимит — переключаюсь на следующую.")
+        };
+      }
+      if (!response.ok) {
+        return {
+          ok: false,
+          kind: "http",
+          waitMs: response.status >= 500 ? 20000 : 60000,
+          error: new Error("Нейросеть «" + p.name + "» ответила ошибкой " + response.status + ".")
+        };
+      }
+
+      let data;
+      try {
+        data = JSON.parse(bodyText);
+      } catch (e) {
+        return { ok: false, kind: "bad", waitMs: 30000, error: new Error("Нейросеть «" + p.name + "» вернула некорректный ответ.") };
+      }
+      const text = extractText(data);
+      if (!text) {
+        return { ok: false, kind: "empty", waitMs: 30000, error: new Error("Нейросеть «" + p.name + "» вернула пустой ответ.") };
+      }
+      return { ok: true, text: text, raw: data, ms: Date.now() - started };
+    } catch (e) {
+      clearTimeout(timer);
+      const aborted = e && (e.name === "AbortError" || /abort/i.test(String(e.message || "")));
+      return {
+        ok: false,
+        kind: aborted ? "timeout" : "network",
+        waitMs: 20000,
+        error: new Error(aborted
+          ? "Нейросеть «" + p.name + "» не успела ответить."
+          : "Нейросеть «" + p.name + "» не ответила. Проверьте интернет и попробуйте ещё раз.")
+      };
+    }
+  }
+
+  // Пробуем провайдеров по очереди: модель, у которой лимит или ошибка, уходит на паузу,
+  // а запрос сразу уходит следующей. Если все на паузе — не ждём, сразу отдаём ошибку,
+  // чтобы мгновенно сработал локальный движок и пользователь не сидел у пустого экрана.
+  async function requestValid(messages, options) {
+    const opts = options || {};
+    const validate = typeof opts.validate === "function" ? opts.validate : null;
+    const budget = opts.timeoutMs || 90000;
     const deadline = Date.now() + budget;
     let lastError = null;
 
-    for (let i = 0; i < BUILTIN.models.length; i++) {
-      while (Date.now() < deadline - 4000) {
-        const controller = new AbortController();
-        const left = deadline - Date.now();
-        const timer = setTimeout(function () { controller.abort(); }, Math.max(3000, Math.min(left, 120000)));
-        let response;
-        try {
-          response = await fetch(BUILTIN.url, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ model: BUILTIN.models[i], messages: messages }),
-            signal: controller.signal
-          });
-        } catch (e) {
-          clearTimeout(timer);
-          lastError = new Error("Встроенная нейросеть не ответила. Проверьте интернет и попробуйте ещё раз.");
-          break;
-        }
-        clearTimeout(timer);
+    const candidates = [];
+    PROVIDERS.forEach(function (p) {
+      p.models.forEach(function (m) { candidates.push({ provider: p, model: m, key: p.id + "|" + m }); });
+    });
 
-        if (response.status === 402 || response.status === 429) {
-          let waitSec = 20;
-          let bodyText = "";
-          try { bodyText = await response.text(); } catch (e) { /* ignore */ }
-          const header = response.headers.get("retry-after");
-          if (header && !isNaN(parseInt(header, 10))) waitSec = parseInt(header, 10);
-          const match = bodyText.match(/Retry after (\d+)\s*s/i);
-          if (match) waitSec = parseInt(match[1], 10);
-          waitSec = Math.min(Math.max(waitSec, 5), 60);
-          if (Date.now() + waitSec * 1000 + 4000 > deadline) {
-            lastError = new Error("Бесплатная нейросеть отвечает раз в ~45 секунд — попробуйте ещё раз через " + waitSec + " сек.");
-            break;
+    for (let i = 0; i < candidates.length; i++) {
+      if (Date.now() > deadline - 1200) break;
+      const cand = candidates[i];
+      if ((cooldowns[cand.key] || 0) > Date.now()) continue;
+
+      const left = deadline - Date.now();
+      const timeout = Math.max(3000, Math.min(cand.provider.timeoutMs || 30000, left));
+      const res = await callModel(cand.provider, cand.model, messages, timeout);
+
+      if (res.ok) {
+        let parsed = true;
+        if (validate) {
+          try { parsed = validate(res.text); } catch (e) { parsed = null; }
+          if (!parsed) {
+            lastError = new Error("Нейросеть «" + cand.provider.name + "» ответила не по формату — пробую следующую.");
+            setCooldown(cand.key, 45000);
+            continue;
           }
-          await sleep((waitSec + 1) * 1000);
-          continue;
         }
-
-        if (!response.ok) {
-          let detail = "";
-          try { detail = (await response.text()).slice(0, 200); } catch (e) { /* ignore */ }
-          lastError = new Error("ИИ ответил ошибкой " + response.status + (detail ? ". " + detail : ""));
-          break;
-        }
-
-        let data;
-        try {
-          data = await response.json();
-        } catch (e) {
-          lastError = new Error("ИИ вернул некорректный ответ.");
-          break;
-        }
-        const content = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
-        if (!content) {
-          lastError = new Error("ИИ вернул пустой ответ.");
-          break;
-        }
-        return { text: String(content).trim(), raw: data };
+        if (cand.provider.id === "ovh") setCooldown(cand.key, 31000);
+        lastUsed = { id: cand.provider.id, name: cand.provider.name, model: cand.model };
+        return { text: res.text, raw: res.raw, provider: cand.provider, model: cand.model, parsed: parsed };
       }
+
+      setCooldown(cand.key, res.waitMs || 30000);
+      lastError = res.error;
     }
-    throw lastError || new Error("Встроенная нейросеть недоступна. Попробуйте ещё раз.");
+    throw lastError || new Error("Встроенные нейросети сейчас недоступны. Попробуйте ещё раз.");
   }
 
   function stripFence(text) {
@@ -160,8 +269,11 @@
   async function test() {
     const started = Date.now();
     try {
-      const answer = await request([{ role: "user", content: "Ответь одним словом: работает" }], 90000);
-      return { ok: true, ms: Date.now() - started, answer: answer.text.slice(0, 120) };
+      const res = await requestValid([{ role: "user", content: "Ответь одним словом: работает" }], {
+        timeoutMs: 60000,
+        validate: function (t) { return t ? t.slice(0, 120) : null; }
+      });
+      return { ok: true, ms: Date.now() - started, answer: res.parsed, provider: res.provider.name, model: res.model };
     } catch (error) {
       return { ok: false, ms: Date.now() - started, error: error.message };
     }
@@ -209,8 +321,11 @@
       "услуг 4 (title до 28, text до 90), вопросов 3 (q до 50, a до 110). " +
       "Пиши конкретно по анкете, без выдуманных цифр, адресов, наград и отзывов.";
     const user = "Анкета:\n" + briefText(brief, design) + "\n\nВерни JSON.";
-    const res = await request([{ role: "user", content: system + "\n\n" + user }], 120000);
-    return normalizeAiTexts(parseJsonObject(res.text));
+    const res = await requestValid([{ role: "user", content: system + "\n\n" + user }], {
+      timeoutMs: 90000,
+      validate: function (text) { return normalizeAiTexts(parseJsonObject(text)); }
+    });
+    return res.parsed;
   }
 
   async function generate(brief, design) {
@@ -222,7 +337,9 @@
     }
     return {
       html: SB.generateSite(brief, design, ai || undefined),
-      provider: ai ? "api" : "local"
+      provider: ai ? "api" : "local",
+      aiProvider: ai && lastUsed ? lastUsed.name : "",
+      aiModel: ai && lastUsed ? lastUsed.model : ""
     };
   }
 
@@ -373,10 +490,20 @@
 
   async function aiEdit(payload) {
     const texts = collectTexts(payload.html);
-    const raw = (await request([{ role: "user", content: buildPlanPrompt(payload, texts) }], 150000)).text;
-    const plan = parseJsonObject(raw);
-    if (!plan) throw new Error("Не удалось разобрать ответ нейросети.");
-    return applyPlan(payload, plan);
+    const res = await requestValid([{ role: "user", content: buildPlanPrompt(payload, texts) }], {
+      timeoutMs: 90000,
+      validate: function (text) {
+        const plan = parseJsonObject(text);
+        if (!plan || typeof plan !== "object") return null;
+        const keys = ["message", "themeId", "accent", "headline", "replace", "addSection", "removeSection", "css"];
+        for (let i = 0; i < keys.length; i++) if (keys[i] in plan) return plan;
+        return null;
+      }
+    });
+    const result = applyPlan(payload, res.parsed);
+    result.aiProvider = res.provider.name;
+    result.aiModel = res.model;
+    return result;
   }
 
   async function edit(payload) {
@@ -412,10 +539,12 @@
     status: status,
     apiReady: apiReady,
     provider: provider,
+    providers: listProviders,
     test: test,
     modelsEndpoint: modelsEndpoint,
     generate: generate,
     edit: edit,
-    applyReference: applyReference
+    applyReference: applyReference,
+    lastUsed: function () { return lastUsed; }
   };
 })();
