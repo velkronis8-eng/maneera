@@ -33,11 +33,9 @@
       <a href="#how">Как работает</a>
       <a href="#wizard">Анкета</a>
       <a href="#projects">Сайты</a>
-      <a href="#pricing">Тарифы</a>
     </nav>
     <div class="appbar-actions">
-      <span class="engine-pill" id="enginePill"><i></i>локальный движок</span>
-      <button class="btn btn-quiet btn-sm" type="button" id="btnOpenSettings">Подключить ИИ</button>
+      <span class="engine-pill" id="enginePill"><i></i>ИИ · бесплатно</span>
       <a class="btn btn-primary btn-sm" href="#wizard">Создать сайт</a>
       <button class="burger" type="button" id="burger" aria-label="Меню" aria-expanded="false" aria-controls="appNav">
         <span></span><span></span><span></span>
@@ -281,7 +279,7 @@
               <label class="field field-ref" style="margin-top:14px">
                 <span>Референс стиля <i>необязательно</i></span>
                 <textarea id="f-reference" rows="2" maxlength="500" placeholder="Ссылка на сайт, который нравится, или описание: «тёмный, строгий, много воздуха», «тёплый и дружелюбный, как у маленькой кофейни»"></textarea>
-                <span class="field-foot" style="text-align:left">Демо-движок подберёт ближайшую тему. С подключением API референс разбирается точнее.</span>
+                <span class="field-foot" style="text-align:left">Встроенная нейросеть разберёт референс и подберёт тему.</span>
               </label>
             </div>
 
@@ -334,29 +332,10 @@
                 <li><span class="tick">✓</span> Правки кликом по элементу</li>
                 <li><span class="tick">✓</span> ИИ-помощник по дизайну</li>
               </ul>
-              <p class="aside-note">Демо-движок собирает сайт сразу. Ключ провайдера можно подготовить в настройках.</p>
+              <p class="aside-note">Нейросеть собирает сайт сразу — ключи, регистрация и настройки не нужны.</p>
             </div>
           </aside>
         </form>
-      </div>
-    </section>
-
-    <!-- ================= ТАРИФЫ ================= -->
-    <section class="pricing-section" id="pricing">
-      <div class="wrap">
-        <div class="section-head">
-          <span class="section-index" data-reveal>04 — тарифы</span>
-          <h2 data-reveal>Один сайт,<br>который <em>не зарастает</em></h2>
-          <p data-reveal>Сайт у большинства один, но живёт он годами: меняются цены, акции, тексты, блоки. Поэтому тариф — это подписка на обновления, а не покупка «ещё одного сайта». Оплата российской картой. Модель выбирается в карточке.</p>
-        </div>
-        <div class="pricing-toggle-row">
-          <div class="pricing-toggle" id="pricingToggle" role="group" aria-label="Срок тарифа">
-            <button type="button" class="is-on" data-period="month">На месяц</button>
-            <button type="button" data-period="year">На год <span style="opacity:.6">−20%</span></button>
-          </div>
-        </div>
-        <div class="plans-grid" id="plansGrid"></div>
-        <p class="pricing-note">За правки кликом по блокам токены не тратятся: вы платите за подписку, а токены нужны только на полную пересборку сайта нейросетью. «40 правок в месяц» — ориентир нагрузки, а не жёсткий счётчик. Сайт остаётся вашим и после отмены подписки: он уже экспортирован в HTML. Токены не сгорают, пока тариф активен.</p>
       </div>
     </section>
 
@@ -364,7 +343,7 @@
     <section class="projects-section" id="projects">
       <div class="wrap">
         <div class="section-head">
-          <span class="section-index">05 — проекты</span>
+          <span class="section-index">04 — проекты</span>
           <h2>Ваши сайты</h2>
           <p>Всё хранится в этом браузере. Открывайте, правьте и экспортируйте в HTML когда угодно.</p>
         </div>
@@ -397,13 +376,11 @@
               <a href="#how">Как работает</a>
               <a href="#features">Возможности</a>
               <a href="#projects">Сайты</a>
-              <a href="#pricing">Тарифы</a>
             </div>
             <div class="foot-col">
               <b>аккаунт</b>
               <a href="#projects">Мои проекты</a>
-              <button type="button" data-open-settings>Подключить ИИ</button>
-              <button type="button" id="btnCheckoutLast">Пополнить токены</button>
+              <a href="#wizard">К анкете</a>
             </div>
           </div>
         </div>
@@ -417,99 +394,7 @@
     </footer>
   </main>
 
-  <!-- ================= ОПЛАТА ================= -->
-  <main id="screenCheckout" class="checkout-screen" hidden>
-    <div class="wrap">
-      <div class="checkout-grid">
-        <section class="checkout-card">
-          <button class="checkout-back" type="button" id="checkoutBack">← назад к тарифам</button>
-          <h2>Оплата тарифа</h2>
-          <p class="checkout-sub">После оплаты токены зачислятся в этом браузере. Оплата — картой, демо-режим.</p>
-
-          <div class="pay-summary">
-            <div class="pay-row"><span>Тариф</span><b id="payPlan">Про</b></div>
-            <div class="pay-row"><span>Нейросеть</span><b id="payModel">—</b></div>
-            <div class="pay-row"><span>Токены</span><b id="payTokens">+25 000</b></div>
-            <div class="pay-row"><span>Срок</span><b id="payPeriod">месяц</b></div>
-            <div class="pay-row"><span>Обслуживание платформы</span><b id="payFee">—</b></div>
-            <div class="pay-row total"><span>К оплате</span><b id="payTotal">0 ₽</b></div>
-            <div class="pay-row"><span class="split-note">из них платформе 20%, остальное — в ваши токены</span></div>
-          </div>
-
-          <div class="card-preview" id="cardPreview">
-            <div class="cp-top"><span class="cp-brand">Maneera</span><span class="cp-chip" aria-hidden="true"></span></div>
-            <div class="cp-num" id="cpNum">•••• •••• •••• ••••</div>
-            <div class="cp-bottom"><span>ДЕРЖАТЕЛЬ<b id="cpHolder">ИМЯ ФАМИЛИЯ</b></span><span>СРОК<b id="cpExp">••/••</b></span></div>
-          </div>
-
-          <form class="pay-form" id="payForm" novalidate autocomplete="off">
-            <label class="field"><span>Номер карты</span><input id="payCardNum" inputmode="numeric" placeholder="4242 4242 4242 4242" maxlength="19"><span class="field-foot" id="payCardErr" hidden></span></label>
-            <label class="field half"><span>Срок</span><input id="payExp" inputmode="numeric" placeholder="ММ/ГГ" maxlength="5"></label>
-            <label class="field half"><span>CVC</span><input id="payCvc" inputmode="numeric" placeholder="123" maxlength="4" type="password"></label>
-            <label class="field"><span>Имя на карте</span><input id="payHolder" placeholder="IVAN PETROV" maxlength="40"></label>
-            <div class="pay-actions">
-              <button class="btn btn-primary btn-lg btn-block" type="submit" id="paySubmit">Оплатить <span id="paySubmitSum">0 ₽</span></button>
-              <p class="pay-secure"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Демо-оплата: карта не списывается, данные никуда не отправляются. Для реальных платежей нужен платёжный провайдер — список того, что для этого нужно, ниже.</p>
-            </div>
-          </form>
-        </section>
-
-        <aside class="pay-side">
-          <div class="pay-side-card">
-            <h4><i></i>выбранная нейросеть</h4>
-            <div class="pay-model"><b id="sideModel">—</b><span id="sideModelNote">—</span></div>
-            <div class="token-meter">
-              <div class="token-meter-bar"><i id="sideMeter" style="width:8%"></i></div>
-              <div class="token-meter-labels"><span id="sideTokens">0 токенов</span><span id="sideGuessed">≈ генераций</span></div>
-            </div>
-          </div>
-          <div class="pay-side-card">
-            <h4><i></i>как устроены токены</h4>
-            <ul class="plan-abilities" style="border:0;padding:0;margin:0">
-              <li>Генерация сайта тратит токены — их считает модель.</li>
-              <li>Правки кликом бесплатны, правки словами — тратят.</li>
-              <li>Чем мощнее модель, тем больше токенов на запрос.</li>
-            </ul>
-          </div>
-          <div class="pay-side-card">
-            <h4><i></i>что подключить в продакшене</h4>
-            <p style="font-size:12.5px;color:var(--muted);line-height:1.6;margin:0">Для настоящей оплаты нужны: аккаунт платёжного провайдера (ЮKassa, Тинькофф, Stripe), серверное подтверждение вебхуков и API-ключи нейросетей. Ниже — полный список в конце страницы.</p>
-          </div>
-        </aside>
-      </div>
-    </div>
-
-    <div class="overlay" id="payOverlay" hidden>
-      <div class="gen-card" role="dialog" aria-modal="true" aria-label="Обработка платежа">
-        <div class="gen-top"><span class="gen-badge">платёж</span><span class="gen-engine">демо-режим</span></div>
-        <h3 id="payOverlayTitle">Оплата проходит</h3>
-        <p class="gen-sub" id="payOverlaySub">Проверяем карту…</p>
-        <div class="gen-progress"><i id="payBar"></i></div>
-        <div class="gen-pct"><span id="payPct">0%</span><span>используйте демо-режим безопасно</span></div>
-        <ul class="gen-steps" id="paySteps">
-          <li>Проверка карты</li>
-          <li>Расчёт токенов</li>
-          <li>Списание платформе</li>
-          <li>Зачисление токенов</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="overlay" id="paySuccess" hidden>
-      <div class="gen-card" role="dialog" aria-modal="true" aria-label="Оплата прошла">
-        <div class="pay-success">
-          <div class="success-ring"><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path d="M4.5 12.2l5 5 10-10.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-          <h3>Оплачено</h3>
-          <span class="badge-tokens"><span id="okTokens">+25 000</span> токенов начислено</span>
-          <p>Демо-режим: реального списания не было. Когда подключим платёжного провайдера, токены будут начисляться после подтверждения оплаты сервером.</p>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px">
-            <button class="btn btn-primary" type="button" id="okToWizard">Перейти к анкете</button>
-            <a class="btn btn-quiet" href="#pricing">К тарифам</a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </main>
+  
 
   <!-- ================= РЕДАКТОР ================= -->
   <section id="screenEditor" class="editor" hidden>
@@ -535,17 +420,14 @@
         </div>
       </div>
       <div class="ed-top-right">
-        <span class="engine-pill" id="aiStatus"><i></i>демо-ИИ</span>
+        <span class="engine-pill" id="aiStatus"><i></i>ИИ · бесплатно</span>
         <button class="icon-btn" id="undoBtn" type="button" title="Отменить (Ctrl+Z)" aria-label="Отменить">
           <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M9 7 4 12l5 5M4 12h9a6 6 0 1 1 0 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
         <button class="icon-btn" id="redoBtn" type="button" title="Повторить (Ctrl+Shift+Z)" aria-label="Повторить">
           <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="m15 7 5 5-5 5M20 12H11a6 6 0 1 0 0 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
-        <button class="icon-btn" id="edSettingsBtn" type="button" title="Настройки ИИ" aria-label="Настройки ИИ">
-          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.3 1a7 7 0 0 0-1.7-1L14.5 3h-5l-.4 2.6a7 7 0 0 0-1.7 1l-2.3-1-2 3.4L5.1 11a7 7 0 0 0 0 2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 1.7 1l.4 2.6h5l.4-2.6a7 7 0 0 0 1.7-1l2.3 1 2-3.4-2-1.5c.06-.33.1-.66.1-1Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
-        </button>
-        <button class="btn btn-primary btn-sm" id="exportBtn" type="button">Экспорт HTML</button>
+                <button class="btn btn-primary btn-sm" id="exportBtn" type="button">Экспорт HTML</button>
       </div>
     </header>
 
@@ -668,7 +550,7 @@
               <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
           </form>
-          <p class="ai-hint">Демо-режим понимает ключевые команды и честно скажет, если запрос сложнее. Настоящий провайдер подключается в настройках.</p>
+          <p class="ai-hint">Напишите, что изменить в сайте — ответит встроенная нейросеть Maneera AI. Ключ подключать не нужно.</p>
         </div>
 
         <div class="tab-panel" id="tab-style">
@@ -720,7 +602,7 @@
     <div class="gen-card" role="dialog" aria-modal="true" aria-labelledby="genTitle">
       <div class="gen-top">
         <span class="gen-badge">генерация</span>
-        <span class="gen-engine">демо-движок</span>
+        <span class="gen-engine">Maneera AI · бесплатно</span>
       </div>
       <h3 id="genTitle">Собираем сайт</h3>
       <p class="gen-sub" id="genSub">Читаю бриф и подбираю структуру</p>
@@ -732,47 +614,11 @@
         <li data-step="2">Визуальный стиль</li>
         <li data-step="3">Анимации и адаптив</li>
       </ul>
-      <p class="gen-note">Без запросов наружу: сборка идёт в вашем браузере.</p>
+      <p class="gen-note">Сайт собирает встроенная нейросеть. Если сеть недоступна — подстрахует локальный движок.</p>
     </div>
   </div>
 
-  <div class="modal" id="settingsModal" hidden>
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="setTitle">
-      <div class="modal-head">
-        <div><span class="modal-kicker">Интеграция</span><h3 id="setTitle">Настоящий ИИ</h3></div>
-        <button class="icon-btn" type="button" id="closeSettings" aria-label="Закрыть">×</button>
-      </div>
-      <p class="modal-lead">Выберите провайдера с пометкой «работает сразу», вставьте API-ключ и нажмите «Проверить подключение» — Maneera начнёт писать сайты нейросетью. Модель и Base URL уже заполнены. Ключ хранится только в этом браузере и отправляется только в выбранный API.</p>
-      <label class="field"><span>Провайдер</span>
-        <select id="set-provider"></select>
-      </label>
-      <p class="provider-hint" id="setProviderHint" hidden></p>
-      <div class="modal-grid">
-        <label class="field"><span>Модель</span><input id="set-model" type="text" list="setModelList" placeholder="gpt-4o-mini"><datalist id="setModelList"></datalist></label>
-        <label class="field"><span>Base URL</span><input id="set-baseurl" type="text" placeholder="https://api.example.com/v1"></label>
-      </div>
-      <label class="field" id="setYandexFolderField" hidden><span>Folder ID (каталог Yandex Cloud)</span><input id="set-folderid" type="text" placeholder="b1g…" autocomplete="off"></label>
-      <label class="field"><span>API-ключ</span><input id="set-key" type="password" placeholder="sk-…" autocomplete="off"></label>
-      <div class="modal-grid" id="setGigaChatFields" hidden>
-        <label class="field"><span>GigaChat client_id</span><input id="set-clientid" type="text" placeholder="из личного кабинета" autocomplete="off"></label>
-        <label class="field"><span>GigaChat client_secret</span><input id="set-clientsecret" type="password" placeholder="секрет" autocomplete="off"></label>
-      </div>
-      <label class="field" id="setProxyField" hidden><span>Прокси-URL (необязательно)</span><input id="set-proxyurl" type="text" placeholder="https://ваш-прокси.workers.dev/v1" autocomplete="off"></label>
-      <label class="switch-row">
-        <input type="checkbox" id="set-enable">
-        <span>Использовать API вместо демо-ИИ</span>
-      </label>
-      <p class="modal-note" id="setNote">Провайдер ещё не подключён: адаптер готов, но требует ключ и CORS-доступ к API.</p>
-      <div class="modal-actions">
-        <button class="btn btn-quiet" type="button" id="testSettings">Проверить подключение</button>
-      </div>
-      <p class="modal-note" id="setTestResult" hidden></p>
-      <div class="modal-actions">
-        <button class="btn btn-primary" type="button" id="saveSettings">Сохранить</button>
-        <button class="btn btn-quiet" type="button" id="cancelSettings">Отмена</button>
-      </div>
-    </div>
-  </div>
+  
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
@@ -785,10 +631,8 @@
 <script src="js/generator.js"></script>
 <script src="js/doc-ops.js"></script>
 <script src="js/store.js"></script>
-<script src="js/providers.js"></script>
 <script src="js/mock-ai.js"></script>
 <script src="js/api-provider.js"></script>
-<script src="js/pricing.js"></script>
 <script src="js/editor.js"></script>
 <script src="js/editor-inspector.js"></script>
 <script src="js/editor-style.js"></script>
