@@ -700,9 +700,6 @@
       else close();
     });
     $("exportBtn").addEventListener("click", exportHtml);
-    $("edSettingsBtn").addEventListener("click", () => {
-      if (SB.App) SB.App.openSettings();
-    });
     $("undoBtn").addEventListener("click", undo);
     $("redoBtn").addEventListener("click", redo);
 

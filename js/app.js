@@ -7,12 +7,6 @@
   let themeTouched = false;
   let creating = false;
   let toastTimer = null;
-  let selectedPlanId = "pro";
-  let selectedModelId = "claude-sonnet";
-  let billingPeriod = "month";
-  let checkoutPlanId = "pro";
-  let checkoutModelId = "claude-sonnet";
-  let checkoutPeriod = "month";
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -404,8 +398,22 @@
       setGenState(i, targets[i]);
       await sleep(i === 0 ? 620 : 720);
     }
-    const html = SB.generateSite(brief, design);
-    const project = { name: brief.name, brief: brief, design: design, html: html, chat: [] };
+    $("genSub").textContent = "Нейросеть пишет сайт — это может занять до минуты";
+    let html = "";
+    let aiProvider = "local";
+    try {
+      const result = await SB.AI.generate(brief, design);
+      if (result && result.html) {
+        html = result.html;
+        aiProvider = result.provider || "api";
+      }
+    } catch (error) {
+      html = "";
+    }
+    if (!html || !/<html[\s>]/i.test(html)) {
+      html = SB.generateSite(brief, design);
+    }
+    const project = { name: brief.name, brief: brief, design: design, html: html, chat: [], engine: aiProvider };
     const saved = SB.Store.save(project);
     document.querySelectorAll("#genSteps li").forEach(step => {
       step.classList.remove("on");
@@ -426,16 +434,11 @@
     if (!validate(brief)) return;
     creating = true;
     try {
-      const model = SB.getModel(selectedModelId);
       const design = { themeId: selectedTheme, accent: "", radius: null, hero: "a", motion: brief.motion };
       await sleep(160);
       const saved = await generateWithOverlay(brief, design);
-      const billing = SB.getBilling();
-      billing.model = model.id;
-      billing.plan = selectedPlanId;
-      SB.saveBilling(billing);
       openProject(saved.id);
-      toast("Сайт собран — модель " + model.name);
+      toast("Сайт собран — бесплатно");
     } catch (error) {
       $("genOverlay").hidden = true;
       document.body.classList.remove("is-frozen");
@@ -504,7 +507,6 @@
   /* ---------- ЭКРАНЫ ---------- */
   function showScreen(name) {
     $("screenHome").hidden = name !== "home";
-    $("screenCheckout").hidden = name !== "checkout";
     $("screenEditor").hidden = name !== "editor";
     document.body.classList.toggle("editor-open", name === "editor");
     window.scrollTo(0, 0);
@@ -532,7 +534,7 @@
     document.title = "Maneera — сайт по анкете с ИИ";
     updateEnginePill();
     renderProjects();
-    if (!/#wizard|#pricing/.test(location.hash)) history.replaceState(null, "", "#/");
+    if (!/#wizard/.test(location.hash)) history.replaceState(null, "", "#/");
   }
 
   function scrollToId(id, smooth) {
@@ -549,406 +551,12 @@
     return true;
   }
 
-  /* ---------- ТАРИФЫ ---------- */
-  function abilityList(model, hot) {
-    const a = model.abilities;
-    const rows = [
-      a.generate, a.edit, a.reference, a.pages, a.images, a.motion
-    ];
-    if (hot) rows.push(a.legal, a.structure);
-    return rows.map(text => '<li>' + esc(text) + "</li>").join("");
-  }
-
-  function renderPlans() {
-    const grid = $("plansGrid");
-    if (!grid) return;
-    grid.innerHTML = SB.Plans.map(plan => {
-      const hot = plan.id === selectedPlanId;
-      const price = SB.planPrice(plan, billingPeriod);
-      return '<article class="plan' + (hot ? " is-hot" : "") + '" data-plan="' + plan.id + '">' +
-        (plan.hot ? '<span class="plan-tag">популярный</span>' : "") +
-        '<span class="plan-name">' + esc(plan.name) + "</span>" +
-        '<div class="plan-price"><b>' + (plan.free ? "0 ₽" : SB.formatMoney(price)) + "</b><span>" + (plan.free ? "навсегда" : billingPeriod === "year" ? "в год" : "в месяц") + "</span></div>" +
-        '<span class="plan-tokens">' + (plan.tokens ? SB.formatTokens(plan.tokens) + " токенов" : "свой API · без лимита") + "</span>" +
-        (plan.facts && plan.facts.length
-          ? '<div class="plan-facts">' + plan.facts.map(f => '<i>' + esc(f) + "</i>").join("") + "</div>"
-          : "") +
-        '<p class="plan-desc">' + esc(plan.desc) + "</p>" +
-        '<div class="model-picker">' +
-          '<div class="model-picker-label"><span>нейросеть</span><b data-model-name="' + plan.id + '">' + esc(SB.getModel(selectedModelId).name) + "</b></div>" +
-          '<div class="model-options" role="radiogroup" aria-label="Нейросеть для тарифа ' + esc(plan.name) + '">' +
-            SB.Models.map(model =>
-              '<label class="model-opt' + (model.id === selectedModelId ? " is-on" : "") + '">' +
-                '<input type="radio" name="model-' + plan.id + '" value="' + model.id + '"' + (model.id === selectedModelId ? " checked" : "") + '>' +
-                '<span class="mo-dot"></span>' +
-                '<span class="mo-text"><b>' + esc(model.name) + "</b><small>" + esc(model.short) + "</small>" +
-                  '<span class="mo-badges">' +
-                    (model.payRF ? '<i class="mo-badge rf">карта РФ</i>' : "") +
-                    (model.freeTier && model.freeTier.indexOf("нет") !== 0 ? '<i class="mo-badge free">есть бесплатно</i>' : "") +
-                  "</span>" +
-                "</span>" +
-                '<span class="mo-cost">' + esc(model.cost) + "</span>" +
-              "</label>").join("") +
-          "</div>" +
-        "</div>" +
-        '<div class="plan-abilities">' +
-          '<div class="plan-abilities-title">возможности · ' + esc(SB.getModel(selectedModelId).name) + "</div>" +
-          '<ul data-abilities="' + plan.id + '">' + abilityList(SB.getModel(selectedModelId), plan.id === "pro" || plan.id === "studio") + "</ul>" +
-        "</div>" +
-        '<button class="btn ' + (hot || plan.free ? "btn-primary" : "btn-quiet") + ' btn-block" type="button" data-checkout="' + plan.id + '">' + (plan.free ? "Включить бесплатно" : "Выбрать " + esc(plan.name)) + "</button>" +
-      "</article>";
-    }).join("");
-  }
-
-  function renderPlanModel(planId) {
-    const model = SB.getModel(selectedModelId);
-    const nameEl = document.querySelector('[data-model-name="' + planId + '"]');
-    const listEl = document.querySelector('[data-abilities="' + planId + '"]');
-    if (nameEl) nameEl.textContent = model.name;
-    if (listEl) {
-      const plan = SB.getPlan(planId);
-      listEl.parentElement.querySelector(".plan-abilities-title").textContent = "возможности · " + model.name;
-      listEl.innerHTML = abilityList(model, plan.id === "pro" || plan.id === "studio");
-    }
-    document.querySelectorAll(".plan").forEach(planEl => {});
-  }
-
-  /* ---------- ОПЛАТА ---------- */
-  function checkoutData() {
-    const plan = SB.getPlan(checkoutPlanId);
-    const model = SB.getModel(checkoutModelId);
-    const price = SB.planPrice(plan, checkoutPeriod);
-    const tokens = plan.tokens;
-    const fee = Math.round(price * SB.platformFee);
-    return { plan, model, price, tokens, fee };
-  }
-
-  function renderCheckout() {
-    const data = checkoutData();
-    $("payPlan").textContent = data.plan.name;
-    $("payModel").textContent = data.model.name;
-    $("payTokens").textContent = data.tokens ? "+" + SB.formatTokens(data.tokens) : "без лимита";
-    $("payPeriod").textContent = checkoutPeriod === "year" ? "год" : "месяц";
-    $("payFee").textContent = SB.formatMoney(data.fee) + " (20%)";
-    $("payTotal").textContent = SB.formatMoney(data.price);
-    $("paySubmitSum").textContent = SB.formatMoney(data.price);
-    $("sideModel").textContent = data.model.name;
-    $("sideModelNote").textContent = data.model.note;
-    $("sideTokens").textContent = data.tokens ? SB.formatTokens(data.tokens) + " токенов" : "свой ключ";
-    $("sideGuessed").textContent = data.tokens ? "≈ " + SB.generationsFor(data.tokens, data.model) + " генераций" : "без лимита";
-    $("sideMeter").style.width = (data.tokens ? Math.min(100, Math.round((data.tokens / 60000) * 100)) : 100) + "%";
-  }
-
-  function activateFreePlan(plan) {
-    const billing = SB.getBilling();
-    billing.plan = plan.id;
-    billing.model = selectedModelId;
-    billing.period = billingPeriod;
-    billing.lastPaid = { price: 0, fee: 0, tokens: 0, at: new Date().toISOString() };
-    SB.saveBilling(billing);
-    toast("Тариф «Свой ключ» включён бесплатно");
-    history.pushState(null, "", "#pricing");
-  }
-
-  function openCheckout(planId) {
-    checkoutPlanId = planId || selectedPlanId;
-    checkoutModelId = selectedModelId;
-    checkoutPeriod = billingPeriod;
-    renderCheckout();
-    resetPayForm();
-    showScreen("checkout");
-    history.pushState(null, "", "#/pay/");
-    document.title = "Оплата — Maneera";
-  }
-
-  function resetPayForm() {
-    $("payForm").reset();
-    $("cpNum").textContent = "•••• •••• •••• ••••";
-    $("cpExp").textContent = "••/••";
-    $("cpHolder").textContent = "ИМЯ ФАМИЛИЯ";
-    $("payCardNum").classList.remove("is-invalid");
-  }
-
-  function luhn(num) {
-    const digits = String(num).replace(/\D/g, "");
-    if (digits.length < 13) return false;
-    let sum = 0;
-    let double = false;
-    for (let i = digits.length - 1; i >= 0; i--) {
-      let n = parseInt(digits[i], 10);
-      if (double) { n *= 2; if (n > 9) n -= 9; }
-      sum += n;
-      double = !double;
-    }
-    return sum % 10 === 0;
-  }
-
-  function initPayForm() {
-    const num = $("payCardNum");
-    num.addEventListener("input", () => {
-      let v = num.value.replace(/\D/g, "").slice(0, 16);
-      num.value = v.replace(/(.{4})/g, "$1 ").trim();
-      $("cpNum").textContent = (v.replace(/(.{4})/g, "$1 ").trim() + " •••• •••• •••• ••••").slice(0, 19);
-      const brand = v.startsWith("4") ? "VISA" : v.startsWith("5") ? "Mastercard" : v.startsWith("2") ? "Мир" : "Maneera";
-      document.querySelector(".cp-brand").textContent = brand;
-    });
-    $("payExp").addEventListener("input", () => {
-      let v = $("payExp").value.replace(/\D/g, "").slice(0, 4);
-      $("payExp").value = v.length > 2 ? v.slice(0, 2) + "/" + v.slice(2) : v;
-      $("cpExp").textContent = $("payExp").value || "••/••";
-    });
-    $("payHolder").addEventListener("input", () => {
-      const v = $("payHolder").value.trim();
-      $("cpHolder").textContent = v ? v.toUpperCase() : "ИМЯ ФАМИЛИЯ";
-    });
-    $("payForm").addEventListener("submit", event => {
-      event.preventDefault();
-      const digits = $("payCardNum").value.replace(/\D/g, "");
-      if (!luhn(digits)) {
-        $("payCardNum").classList.add("is-invalid");
-        toast("Проверьте номер карты");
-        return;
-      }
-      if (!/^\d{2}\/\d{2}$/.test($("payExp").value)) { toast("Укажите срок ММ/ГГ"); return; }
-      if ($("payCvc").value.length < 3) { toast("CVC — три цифры"); return; }
-      runPayment();
-    });
-  }
-
-  async function runPayment() {
-    const data = checkoutData();
-    $("payOverlayTitle").textContent = "Оплата проходит";
-    $("payOverlay").hidden = true;
-    $("paySuccess").hidden = true;
-    $("payOverlay").hidden = false;
-    document.body.classList.add("is-frozen");
-    const steps = ["Проверка карты", "Расчёт токенов", "Списание платформе", "Зачисление токенов"];
-    $("paySteps").innerHTML = steps.map(s => "<li>" + s + "</li>").join("");
-    const targets = [22, 58, 84, 100];
-    for (let i = 0; i < 4; i++) {
-      document.querySelectorAll("#paySteps li").forEach((li, k) => {
-        li.classList.toggle("on", k === i);
-        li.classList.toggle("done", k < i);
-      });
-      $("payOverlaySub").textContent = steps[i] + "…";
-      $("payBar").style.width = targets[i] + "%";
-      $("payPct").textContent = targets[i] + "%";
-      await sleep(560);
-    }
-    await sleep(320);
-    document.querySelectorAll("#paySteps li").forEach(li => { li.classList.remove("on"); li.classList.add("done"); });
-    $("payOverlay").hidden = true;
-    $("okTokens").textContent = "+" + SB.formatTokens(data.tokens);
-    $("paySuccess").hidden = false;
-    const billing = SB.getBilling();
-    billing.tokens = (billing.tokens || 0) + data.tokens;
-    billing.plan = data.plan.id;
-    billing.model = data.model.id;
-    billing.period = data.period;
-    billing.lastPaid = { price: data.price, fee: data.fee, tokens: data.tokens, at: new Date().toISOString() };
-    SB.saveBilling(billing);
-    document.body.classList.remove("is-frozen");
-  }
-
-  /* ---------- НАСТРОЙКИ ---------- */
-  function providerOptionsHtml() {
-    if (!SB.Providers) return '<option value="custom">Свой OpenAI-совместимый API</option>';
-    const groups = ["ru", "free", "custom"];
-    return groups.map(group => {
-      const items = SB.providersByGroup(group);
-      if (!items.length) return "";
-      const title = SB.providerGroups[group] || group;
-      return '<optgroup label="' + esc(title) + '">' + items.map(item => {
-        const suffix = item.needsProxy ? " · нужен прокси" : (item.worksInBrowser ? " · работает сразу" : "");
-        return '<option value="' + item.id + '">' + esc(item.name + suffix) + '</option>';
-      }).join("") + "</optgroup>";
-    }).join("");
-  }
-
-  function fillProviderOptions() {
-    const select = $("set-provider");
-    if (!select) return;
-    if (!select.options.length) select.innerHTML = providerOptionsHtml();
-  }
-
-  function syncProviderFields(settings) {
-    fillProviderOptions();
-    const provider = (SB.getProvider && SB.getProvider(settings.provider)) || null;
-    const providerId = provider ? provider.id : "custom";
-    $("set-provider").value = providerId;
-    let model = settings.model || (provider ? provider.model : "");
-    let baseUrl = settings.baseUrl || (provider ? provider.baseUrl : "");
-    if (provider && provider.id === "yandexgpt") {
-      if (!model || model.indexOf("<каталог>") !== -1) model = provider.model;
-      if (/llm\.api\.cloud\.yandex\.net/.test(baseUrl)) baseUrl = provider.baseUrl;
-    }
-    $("set-model").value = model;
-    $("set-baseurl").value = baseUrl;
-    $("set-key").value = settings.key || "";
-    $("set-key").placeholder = (provider && provider.keyPlaceholder) || "ключ провайдера";
-    $("set-clientid").value = settings.clientId || "";
-    $("set-clientsecret").value = settings.clientSecret || "";
-    $("set-folderid").value = settings.folderId || "";
-    $("set-proxyurl").value = settings.proxyUrl || "";
-    $("setGigaChatFields").hidden = providerId !== "gigachat";
-    $("setYandexFolderField").hidden = !(provider && provider.folderField);
-    $("setProxyField").hidden = !(provider && (provider.needsProxy || provider.id === "custom"));
-    const list = $("setModelList");
-    if (list) {
-      list.innerHTML = (provider && provider.models || [])
-        .map(item => '<option value="' + esc(item) + '"></option>')
-        .join("");
-    }
-    renderProviderHint(provider);
-    $("setTestResult").hidden = true;
-    updateSettingsNote();
-  }
-
-  function renderProviderHint(provider) {
-    const box = $("setProviderHint");
-    if (!box) return;
-    if (!provider) {
-      box.hidden = true;
-      return;
-    }
-    box.hidden = false;
-    const parts = [];
-    if (provider.paid) parts.push('<span class="ph-line"><b>Оплата:</b> ' + esc(provider.paid) + "</span>");
-    if (provider.free) parts.push('<span class="ph-line"><b>Бесплатно:</b> ' + esc(provider.free) + "</span>");
-    parts.push('<span class="ph-line"><b>Авторизация:</b> ' + esc(provider.auth) + "</span>");
-    if (provider.worksInBrowser) {
-      parts.push('<span class="ph-line"><b>Подключение:</b> ' + esc(provider.cors || "работает прямо из браузера.") + "</span>");
-    } else if (provider.cors || provider.note) {
-      parts.push('<span class="ph-line"><b>Нюанс:</b> ' + esc(provider.cors || provider.note) + "</span>");
-    }
-    if (provider.keyUrl) {
-      parts.push('<a class="ph-link" href="' + esc(provider.keyUrl) + '" target="_blank" rel="noopener">Где взять ключ →</a>');
-    }
-    box.innerHTML = parts.join("");
-  }
-
-  function updateSettingsNote() {
-    const note = $("setNote");
-    if (!note || !$("set-provider")) return;
-    const provider = (SB.getProvider && SB.getProvider($("set-provider").value)) || null;
-    const proxyUrl = (($("set-proxyurl") && $("set-proxyurl").value) || "").trim();
-    note.classList.remove("warn");
-    if (provider && provider.needsProxy && !proxyUrl) {
-      note.classList.add("warn");
-      note.textContent = provider.id === "yandexgpt"
-        ? "Yandex Cloud не разрешает браузеру обращаться к своему API напрямую (CORS), поэтому ключ Яндекса отсюда не заработает. Выберите ProxyAPI, VseGPT или AITUNNEL (оплата картой РФ) — там достаточно вставить ключ. Если у вас уже есть свой прокси — впишите его в «Прокси-URL»."
-        : "GigaChat не разрешает браузеру обращаться к своему API напрямую (CORS): укажите прокси-URL или выберите ProxyAPI, VseGPT или AITUNNEL.";
-      return;
-    }
-    if (provider && provider.needsProxy && proxyUrl) {
-      note.textContent = "Прокси указан: запросы пойдут через него. Нажмите «Проверить подключение».";
-      return;
-    }
-    note.textContent = "Вставьте API-ключ и нажмите «Проверить подключение» — при успехе подключение включится автоматически.";
-  }
-
-  function openSettings() {
-    const settings = SB.Store.getSettings();
-    syncProviderFields(settings);
-    $("set-enable").checked = !!settings.enabled;
-    $("settingsModal").hidden = false;
-    document.body.classList.add("has-modal");
-    setTimeout(() => {
-      const provider = SB.getProvider && SB.getProvider($("set-provider").value);
-      const target = provider && provider.folderField && !$("set-folderid").value ? $("set-folderid") : $("set-key");
-      target.focus();
-    }, 40);
-  }
-
-  function closeSettings() {
-    $("settingsModal").hidden = true;
-    document.body.classList.remove("has-modal");
-  }
-
-  function collectSettings() {
-    const providerId = $("set-provider").value || "custom";
-    return {
-      provider: providerId,
-      baseUrl: $("set-baseurl").value.trim(),
-      model: $("set-model").value.trim(),
-      key: $("set-key").value.trim(),
-      clientId: $("set-clientid").value.trim(),
-      clientSecret: $("set-clientsecret").value.trim(),
-      folderId: $("set-folderid").value.trim(),
-      proxyUrl: $("set-proxyurl").value.trim(),
-      enabled: $("set-enable").checked
-    };
-  }
-
-  function settingsProblem(settings) {
-    if (!settings.enabled) return "";
-    const provider = (SB.getProvider && SB.getProvider(settings.provider)) || null;
-    if (!settings.baseUrl || !settings.model) return "Заполните Base URL и модель.";
-    if (/[<>]/.test(settings.model) || /[<>]/.test(settings.baseUrl)) {
-      return "В шаблоне остались угловые скобки — впишите свои значения (например, Folder ID вместо <каталог>).";
-    }
-    if (settings.provider === "gigachat") {
-      if (!settings.clientId || !settings.clientSecret) return "Для GigaChat нужны client_id и client_secret.";
-    } else if (!settings.key) {
-      return "Впишите API-ключ провайдера.";
-    }
-    if (provider && provider.folderField && !settings.folderId && settings.model.indexOf("gpt://") !== 0) {
-      return "Для YandexGPT укажите Folder ID каталога (его видно в AI Studio под названием каталога).";
-    }
-    if (provider && provider.needsProxy && !settings.proxyUrl) {
-      return provider.id === "yandexgpt"
-        ? "Yandex Cloud не пускает браузер напрямую (CORS). Укажите прокси-URL или выберите ProxyAPI / VseGPT / AITUNNEL — они работают сразу."
-        : "GigaChat не пускает браузер напрямую (CORS). Укажите прокси-URL или выберите ProxyAPI / VseGPT / AITUNNEL.";
-    }
-    return "";
-  }
-
-  function saveSettings() {
-    const settings = collectSettings();
-    const problem = settingsProblem(settings);
-    if (problem) {
-      $("setNote").classList.add("warn");
-      $("setNote").textContent = problem + " Или выключите переключатель и работайте в демо-режиме.";
-      return;
-    }
-    SB.Store.saveSettings(settings);
-    closeSettings();
-    SB.Editor.refreshAIStatus();
-    updateEnginePill();
-    toast(settings.enabled ? "API сохранён в этом браузере" : "Остаёмся в демо-режиме");
-  }
-
-  async function testSettings() {
-    const settings = collectSettings();
-    const problem = settingsProblem(Object.assign({}, settings, { enabled: true }));
-    const result = $("setTestResult");
-    result.hidden = false;
-    result.classList.remove("warn", "ok");
-    if (problem) {
-      result.classList.add("warn");
-      result.textContent = problem;
-      return;
-    }
-    result.textContent = "Проверяю подключение…";
-    $("testSettings").disabled = true;
-    const answer = await SB.AI.test(Object.assign({}, settings, { enabled: true }));
-    $("testSettings").disabled = false;
-    if (answer.ok) {
-      result.classList.add("ok");
-      result.textContent = "Связь есть: ответ за " + Math.round(answer.ms / 100) / 10 + " с. «" + answer.answer + "». Подключение включено — нажмите «Сохранить».";
-      $("set-enable").checked = true;
-    } else {
-      result.classList.add("warn");
-      result.textContent = "Не подключилось: " + answer.error;
-    }
-  }
-
   function updateEnginePill() {
     const pill = $("enginePill");
     if (!pill) return;
     const status = SB.AI.status();
     pill.classList.toggle("api", status.mode === "api");
-    pill.innerHTML = "<i></i>" + esc(status.mode === "api" ? status.label : "локальный движок");
+    pill.innerHTML = "<i></i>" + esc(status.label || "ИИ · бесплатно");
     pill.title = status.note;
   }
 
@@ -979,10 +587,6 @@
 
   /* ---------- РОУТИНГ ---------- */
   function route() {
-    if (location.hash === "#/pay" || location.hash === "#/pay/") {
-      if ($("screenCheckout").hidden) return;
-      return;
-    }
     const match = location.hash.match(/^#\/p\/(.+)$/);
     if (match) {
       const id = decodeURIComponent(match[1]);
@@ -998,7 +602,6 @@
         SB.Editor.close();
       }
       $("screenHome").hidden = false;
-      $("screenCheckout").hidden = true;
       $("screenEditor").hidden = true;
       document.body.classList.remove("editor-open");
       requestAnimationFrame(() => scrollToId(plain));
@@ -1015,8 +618,6 @@
     initStickyHeader();
     initBurger();
     initPlaster();
-    initPayForm();
-    renderPlans();
     updateWizardProgress();
     initReveal();
 
@@ -1065,68 +666,7 @@
       }
     });
 
-    /* тарифы */
-    $("pricingToggle").addEventListener("click", event => {
-      const btn = event.target.closest("button[data-period]");
-      if (!btn) return;
-      billingPeriod = btn.dataset.period;
-      document.querySelectorAll("#pricingToggle button").forEach(item => item.classList.toggle("is-on", item === btn));
-      renderPlans();
-    });
-
-    $("plansGrid").addEventListener("change", event => {
-      const input = event.target.closest("input[type=radio]");
-      if (!input) return;
-      selectedModelId = input.value;
-      document.querySelectorAll("#plansGrid .model-opt").forEach(opt => {
-        opt.classList.toggle("is-on", !!opt.querySelector("input:checked"));
-      });
-      document.querySelectorAll("#plansGrid .plan").forEach(planEl => {
-        renderPlanModel(planEl.dataset.plan);
-      });
-    });
-
-    $("plansGrid").addEventListener("click", event => {
-      const btn = event.target.closest("[data-checkout]");
-      if (!btn) return;
-      const planEl = btn.closest(".plan");
-      const checked = planEl ? planEl.querySelector("input[type=radio]:checked") : null;
-      if (checked) selectedModelId = checked.value;
-      selectedPlanId = btn.dataset.checkout;
-      renderPlans();
-      const pickedPlan = SB.getPlan(btn.dataset.checkout);
-      if (pickedPlan.free) {
-        activateFreePlan(pickedPlan);
-        return;
-      }
-      openCheckout(btn.dataset.checkout);
-    });
-
-    /* оплата */
-    $("checkoutBack").addEventListener("click", () => {
-      $("paySuccess").hidden = true;
-      $("payOverlay").hidden = true;
-      $("screenCheckout").hidden = true;
-      $("screenHome").hidden = false;
-      history.pushState(null, "", "#pricing");
-      scrollToId("pricing", false);
-    });
-    $("okToWizard").addEventListener("click", () => {
-      $("paySuccess").hidden = true;
-      $("payOverlay").hidden = true;
-      $("screenCheckout").hidden = true;
-      $("screenHome").hidden = false;
-      history.pushState(null, "", "#wizard");
-      scrollToId("wizard", false);
-    });
-    $("btnCheckoutLast").addEventListener("click", () => {
-      const billing = SB.getBilling();
-      openCheckout(billing.plan || "pro");
-    });
-
     /* навигация и кнопки */
-    $("btnOpenSettings").addEventListener("click", openSettings);
-    document.querySelectorAll("[data-open-settings]").forEach(btn => btn.addEventListener("click", openSettings));
     $("btnDemoProjects").addEventListener("click", openDemo);
 
     document.querySelectorAll('#screenHome a[href^="#"]').forEach(link => {
@@ -1158,36 +698,9 @@
       if (open) openProject(open.dataset.open);
     });
 
-    $("settingsModal").addEventListener("click", event => {
-      if (event.target === $("settingsModal")) closeSettings();
-    });
-    $("closeSettings").addEventListener("click", closeSettings);
-    $("cancelSettings").addEventListener("click", closeSettings);
-    $("saveSettings").addEventListener("click", saveSettings);
-    $("testSettings").addEventListener("click", testSettings);
-    $("set-enable").addEventListener("change", () => { $("setNote").classList.remove("warn"); });
-    $("set-proxyurl").addEventListener("input", updateSettingsNote);
-    $("set-provider").addEventListener("change", () => {
-      const provider = SB.getProvider($("set-provider").value);
-      const current = collectSettings();
-      const keepCustom = provider.id === "custom";
-      $("set-model").value = keepCustom ? current.model : provider.model;
-      $("set-baseurl").value = keepCustom ? current.baseUrl : provider.baseUrl;
-      $("set-key").value = provider.id === "gigachat" ? "" : current.key;
-      $("set-key").placeholder = provider.keyPlaceholder || "ключ провайдера";
-      $("setGigaChatFields").hidden = provider.id !== "gigachat";
-      $("setYandexFolderField").hidden = !provider.folderField;
-      $("setProxyField").hidden = !(provider.needsProxy || provider.id === "custom");
-      $("setModelList").innerHTML = (provider.models || [])
-        .map(model => '<option value="' + esc(model) + '"></option>')
-        .join("");
-      renderProviderHint(provider);
-      $("setTestResult").hidden = true;
-      updateSettingsNote();
-    });
+
 
     document.addEventListener("keydown", event => {
-      if (event.key === "Escape" && !$("settingsModal").hidden) closeSettings();
       if (event.key === "Escape" && document.body.classList.contains("nav-open")) {
         document.body.classList.remove("nav-open");
         $("burger").setAttribute("aria-expanded", "false");
@@ -1201,22 +714,14 @@
     SB.Editor.init();
     updateEnginePill();
     renderProjects();
-    if (location.hash === "#/pay" || location.hash === "#/pay/") {
-      openCheckout(selectedPlanId);
-    } else {
-      route();
-    }
+    route();
   }
 
   SB.App = {
     toast: toast,
-    openSettings: openSettings,
-    closeSettings: closeSettings,
     goHome: goHome,
     openProject: openProject,
-    openCheckout: openCheckout,
-    renderProjects: renderProjects,
-    renderPlans: renderPlans
+    renderProjects: renderProjects
   };
 
   if (document.readyState === "loading") {
