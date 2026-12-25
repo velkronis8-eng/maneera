@@ -277,11 +277,42 @@
     return builder ? builder(c) : "";
   }
 
-  function generateSite(brief, design) {
+  function applyAiContent(c, ai) {
+    if (!ai || typeof ai !== "object") return c;
+    const pick = function (v, max) {
+      return typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "";
+    };
+    const heroTitle = pick(ai.heroTitle, 100);
+    if (heroTitle) c.heroTitle = heroTitle;
+    const heroLead = pick(ai.heroLead, 280);
+    if (heroLead) c.heroLead = heroLead;
+    const aboutTitle = pick(ai.aboutTitle, 100);
+    if (aboutTitle) c.aboutTitle = aboutTitle;
+    const aboutText = pick(ai.aboutText, 440);
+    if (aboutText) c.aboutSecond = aboutText;
+    if (Array.isArray(ai.services)) {
+      const services = ai.services
+        .map(function (s) { return { title: pick(s && s.title, 70), text: pick(s && s.text, 220) }; })
+        .filter(function (s) { return s.title && s.text; })
+        .slice(0, 6);
+      if (services.length) c.services = services;
+    }
+    if (Array.isArray(ai.faq)) {
+      const faq = ai.faq
+        .map(function (f) { return { q: pick(f && f.q, 160), a: pick(f && f.a, 360) }; })
+        .filter(function (f) { return f.q && f.a; })
+        .slice(0, 5);
+      if (faq.length) c.faq = faq;
+    }
+    return c;
+  }
+
+  function generateSite(brief, design, ai) {
     brief = brief || {};
     const d = resolveDesign(brief, design);
     const theme = SB.getTheme(d.themeId);
     const c = SB.buildContent(brief, d);
+    applyAiContent(c, ai);
     const vars = SB.styleVars(theme, themeOverrides(d));
     const order = c.sections.slice();
     const contactIndex = order.indexOf("contacts");

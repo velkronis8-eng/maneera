@@ -615,6 +615,17 @@
       motion: "soft"
     }, project.design || {});
     designFromHtml(state.html);
+    // Если проект сохранился с обрезанным HTML (например, от старой версии генерации) — пересобираем из анкеты.
+    if (state.html && !/<\/html>/i.test(state.html)) {
+      try {
+        const rebuilt = SB.generateSite(project.brief || {}, state.design);
+        if (rebuilt && /<\/html>/i.test(rebuilt)) {
+          state.html = rebuilt;
+          project.html = rebuilt;
+          designFromHtml(state.html);
+        }
+      } catch (e) { /* ignore */ }
+    }
     state.selection = null;
     state.activeSection = "";
     state.undo = [];

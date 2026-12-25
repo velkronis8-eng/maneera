@@ -51,21 +51,27 @@
     return theme;
   }
 
+  function varName(name) {
+    return String(name || "").replace(/^--+/, "");
+  }
+
   function getVar(doc, name) {
     const style = doc.getElementById("sb-vars");
     if (!style) return "";
-    const match = style.textContent.match(new RegExp("--" + name + ":([^;}]+)"));
+    const n = varName(name);
+    const match = style.textContent.match(new RegExp("--" + n + ":([^;}]+)"));
     return match ? match[1].trim() : "";
   }
 
   function setVar(doc, name, value) {
     const style = doc.getElementById("sb-vars");
     if (!style) return;
-    const re = new RegExp("--" + name + ":([^;}]+)");
+    const n = varName(name);
+    const re = new RegExp("--" + n + ":([^;}]+)");
     if (re.test(style.textContent)) {
-      style.textContent = style.textContent.replace(re, "--" + name + ":" + value);
+      style.textContent = style.textContent.replace(re, "--" + n + ":" + value);
     } else {
-      style.textContent = style.textContent.replace(/}\s*$/, ";" + "--" + name + ":" + value + "}");
+      style.textContent = style.textContent.replace(/}\s*$/, ";" + "--" + n + ":" + value + "}");
     }
   }
 

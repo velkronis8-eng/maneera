@@ -304,16 +304,17 @@
       }
     }
 
-    let html = SB.docs.serialize(doc);
-    const changed = html !== initial;
+    const handled = notes.length > 0;
+    let html = handled ? SB.docs.serialize(doc) : initial;
+    const changed = handled && html !== initial;
     let message;
-    if (notes.length) {
+    if (handled) {
       message = notes.join("\n");
     } else {
-      message = "В демо-режиме я понимаю команды про разделы, тему, акцент, шрифт, заголовок, первый экран, анимации, отступы и текст выделенного элемента (в «кавычках»).\n\nСвободные формулировки обработает встроенная нейросеть Maneera — опишите задачу подробнее.";
+      message = "Не понял команду. Могу поменять тему или акцент, добавить или убрать раздел, изменить заголовок, анимации, отступы и текст выделенного элемента (в «кавычках»).\n\nСвободные формулировки обработает встроенная нейросеть Maneera — опишите задачу подробнее.";
     }
     if (!changed) html = initial;
-    return { html: html, message: message, designPatch: designPatch, changed: changed };
+    return { html: html, message: message, designPatch: designPatch, changed: changed, handled: handled };
   }
 
   function generate(brief, design) {
@@ -339,7 +340,7 @@
     const theme = SB.getTheme(themeId);
     const message = matched
       ? "Референс разобран по ключевым словам. Применил тему «" + theme.name + "» — палитра и изображения обновлены."
-      : "В демо-режиме референс разбирается приблизительно. Подобрал ближайшую тему «" + theme.name + "». С реальным API стиль будет точнее.";
+      : "Референс разобран приблизительно. Подобрал ближайшую тему «" + theme.name + "».";
     return {
       html: SB.docs.serialize(doc),
       message: message,
@@ -349,9 +350,10 @@
   }
 
   SB.MockAI = {
-    label: "демо-ИИ",
+    label: "локальный движок",
     generate: generate,
     edit: edit,
-    applyReference: applyReference
+    applyReference: applyReference,
+    _internals: { addSection: addSection, addNavLink: addNavLink, removeNavLink: removeNavLink }
   };
 })();
